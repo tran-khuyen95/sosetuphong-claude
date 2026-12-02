@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị · Sổ Setup Phòng</title>
+<style>
+  :root{--bg:#f6f4ef;--card:#fff;--line:#e4dfd5;--ink:#1f1d1a;--mut:#6b665d;--acc:#2f5d50;--bad:#b3261e}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  header b{font-size:16px}header a{color:var(--acc)}header .sp{flex:1}
+  main{max-width:1100px;margin:0 auto;padding:20px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:99px;cursor:pointer;font:inherit}
+  .tabs button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  h2{font-size:16px;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:600}
+  input,select{font:inherit;padding:7px 9px;border:1px solid #d8d2c6;border-radius:7px}
+  button.b{font:inherit;padding:7px 13px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+  button.g{background:#fff;color:var(--acc)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+  .mut{color:var(--mut)}.err{color:var(--bad)}.ok{color:var(--acc)}
+  code{background:#f1eee7;padding:1px 5px;border-radius:4px;font-size:12px}
+  .stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .stat div{border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{display:block;font-size:20px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>Sổ Setup Phòng · Quản trị</b><a href="/">← Về sổ</a><a href="/flow.html">Sơ đồ luồng</a><span class="sp"></span><span id="me" class="mut"></span><a href="#" id="out">Đăng xuất</a></header>
+<main>
+  <div id="need" hidden><section><p>Bạn chưa đăng nhập. <a href="/">Mở sổ để đăng nhập</a>.</p></section></div>
+  <div id="ui" hidden>
+    <div class="tabs" role="tablist">
+      <button data-t="acc" aria-selected="true">Tài khoản của tôi</button>
+      <button data-t="users" class="adm">Người dùng</button>
+      <button data-t="audit" class="adm">Nhật ký thay đổi</button>
+      <button data-t="backup" class="adm">Sao lưu / Nhập dữ liệu</button>
+      <button data-t="stats">Thống kê</button>
+    </div>
+
+    <div data-p="acc">
+      <section><h2>Đổi mật khẩu</h2>
+        <form id="pw" class="row"><label>Mật khẩu hiện tại<input type="password" name="current" required autocomplete="current-password"></label>
+        <label>Mật khẩu mới (≥ 8 ký tự)<input type="password" name="next" minlength="8" required autocomplete="new-password"></label>
+        <button class="b">Đổi mật khẩu</button><span id="pw-m"></span></form></section>
+    </div>
+
+    <div data-p="users" hidden>
+      <section><h2>Thêm người dùng</h2>
+        <form id="nu" class="row">
+          <label>Tên đăng nhập<input name="username" required pattern="[A-Za-z0-9_.\-]{3,40}"></label>
+          <label>Tên hiển thị<input name="name" required></label>
+          <label>Mật khẩu<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+          <label>Vai trò<select name="role"><option value="editor">Biên tập (sửa được)</option><option value="viewer">Chỉ xem</option><option value="admin">Quản trị</option></select></label>
+          <button class="b">Thêm</button><span id="nu-m"></span></form></section>
+      <section><h2>Danh sách người dùng</h2><table><thead><tr><th>Tên</th><th>Đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th>Lần đăng nhập cuối</th><th></th></tr></thead><tbody id="ul"></tbody></table></section>
+    </div>
+
+    <div data-p="audit" hidden>
+      <section><h2>Nhật ký thay đổi</h2>
+        <div class="row" style="margin-bottom:10px"><label>Lọc theo đường dẫn<input id="af" placeholder="vd: projects/pmvt8yaqohjai"></label><button class="b g" id="ag">Lọc</button></div>
+        <table><thead><tr><th>Thời gian</th><th>Người</th><th>Hành động</th><th>Đường dẫn</th><th>Chi tiết</th></tr></thead><tbody id="al"></tbody></table>
+        <p><button class="b g" id="am">Xem thêm</button></p></section>
+    </div>
+
+    <div data-p="backup" hidden>
+      <section><h2>Tải bản sao lưu</h2><p class="mut">Toàn bộ dự án, danh mục, concept, dòng đồ và kết quả kiểm phòng (không gồm file ảnh — ảnh nằm trong <code>data/uploads</code>).</p>
+        <a class="b" href="/api/backup" style="text-decoration:none;display:inline-block;padding:7px 13px;border-radius:7px;background:var(--acc);color:#fff">Tải file JSON</a></section>
+      <section><h2>Nhập dữ liệu</h2>
+        <p class="mut">Nhận file sao lưu của web này, hoặc file xuất từ bản cũ trên claude.ai với dạng <code>{"documents":[{"path":"projects/abc","data":{…}}, …]}</code>.</p>
+        <div class="row"><input type="file" id="if" accept="application/json,.json">
+          <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="ir"> Xoá dữ liệu hiện có trước khi nhập</label>
+          <button class="b" id="ib">Nhập</button><span id="im"></span></div></section>
+    </div>
+
+    <div data-p="stats" hidden><section><h2>Thống kê dữ liệu</h2><div class="stat" id="st"></div></section></div>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=s=>s?new Date(s).toLocaleString('vi-VN'):'—';
+const ROLE={admin:'Quản trị',editor:'Biên tập',viewer:'Chỉ xem'};
+const ACT={'login':'Đăng nhập','login.fail':'Đăng nhập sai','doc.set':'Ghi','doc.update':'Cập nhật','doc.delete':'Xoá','asset.upload':'Tải ảnh','user.create':'Tạo người dùng','user.update':'Sửa người dùng','user.password':'Đổi mật khẩu','backup.export':'Tải sao lưu','backup.import':'Nhập dữ liệu'};
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'X-SSP':'1','Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.message||('HTTP '+r.status));e.status=r.status;throw e}return j}
+let ME;
+(async()=>{
+  try{ME=(await api('GET','/api/auth/me')).user}catch(e){$('#need').hidden=false;return}
+  $('#ui').hidden=false;$('#me').textContent=ME.name+' · '+ROLE[ME.role];
+  if(ME.role!=='admin')document.querySelectorAll('.adm').forEach(b=>b.hidden=true);
+})();
+$('#out').onclick=async e=>{e.preventDefault();await api('POST','/api/auth/logout').catch(()=>{});location.href='/'};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);
+  ({users:loadUsers,audit:()=>loadAudit(true),stats:loadStats}[b.dataset.t]||(()=>{}))()};
+
+$('#pw').onsubmit=async e=>{e.preventDefault();const f=e.target;
+  try{await api('POST','/api/auth/password',{current:f.current.value,next:f.next.value});f.reset();$('#pw-m').className='ok';$('#pw-m').textContent='Đã đổi mật khẩu'}
+  catch(x){$('#pw-m').className='err';$('#pw-m').textContent=x.message}};
+
+async function loadUsers(){const {users}=await api('GET','/api/users');
+  $('#ul').innerHTML=users.map(u=>`<tr data-id="${esc(u.id)}"><td><input value="${esc(u.name)}" data-f="name" style="width:150px"></td><td>${esc(u.username)}</td>
+    <td><select data-f="role">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${k===u.role?' selected':''}>${v}</option>`).join('')}</select></td>
+    <td><select data-f="active"><option value="1"${u.active?' selected':''}>Hoạt động</option><option value="0"${u.active?'':' selected'}>Đã khoá</option></select></td>
+    <td class="mut">${dt(u.lastLoginAt)}</td><td style="white-space:nowrap"><button class="b g" data-a="save">Lưu</button> <button class="b g" data-a="pw">Đặt lại mật khẩu</button></td></tr>`).join('')}
+$('#ul').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id;
+  try{if(b.dataset.a==='save'){await api('PATCH','/api/users/'+id,{name:tr.querySelector('[data-f=name]').value,role:tr.querySelector('[data-f=role]').value,active:tr.querySelector('[data-f=active]').value==='1'});b.textContent='Đã lưu'}
+  else{const p=prompt('Mật khẩu mới cho tài khoản này (≥ 8 ký tự):');if(!p)return;await api('PATCH','/api/users/'+id,{password:p});alert('Đã đặt lại mật khẩu, tài khoản sẽ phải đăng nhập lại')}}
+  catch(x){alert(x.message)}};
+$('#nu').onsubmit=async e=>{e.preventDefault();const f=e.target;
+  try{await api('POST','/api/users',Object.fromEntries(new FormData(f)));f.reset();$('#nu-m').className='ok';$('#nu-m').textContent='Đã thêm';loadUsers()}
+  catch(x){$('#nu-m').className='err';$('#nu-m').textContent=x.message}};
+
+let lastId=null;
+async function loadAudit(reset){if(reset){lastId=null;$('#al').innerHTML=''}
+  const q=new URLSearchParams({limit:100});const f=$('#af').value.trim();if(f)q.set('path',f);if(lastId)q.set('before',lastId);
+  const {entries}=await api('GET','/api/audit?'+q);if(entries.length)lastId=entries[entries.length-1].id;
+  $('#am').hidden=entries.length<100;
+  $('#al').insertAdjacentHTML('beforeend',entries.map(a=>`<tr><td class="mut" style="white-space:nowrap">${dt(a.at)}</td><td>${esc(a.user_name||a.user_id||'—')}</td><td>${esc(ACT[a.action]||a.action)}</td>
+    <td><code>${esc(a.path||'')}</code></td><td class="mut" style="max-width:380px;overflow-wrap:anywhere">${esc(a.detail?JSON.stringify(a.detail).slice(0,240):'')}</td></tr>`).join(''))}
+$('#ag').onclick=()=>loadAudit(true);$('#am').onclick=()=>loadAudit(false);
+
+$('#ib').onclick=async()=>{const file=$('#if').files[0];if(!file)return;$('#im').className='';$('#im').textContent='Đang nhập…';
+  try{const j=JSON.parse(await file.text());const docs=j.documents||j;
+    if($('#ir').checked&&!confirm('Xoá toàn bộ dữ liệu hiện có rồi nhập '+docs.length+' bản ghi? Không hoàn tác được.')){$('#im').textContent='';return}
+    const r=await api('POST','/api/backup/import',{documents:docs,replace:$('#ir').checked});$('#im').className='ok';$('#im').textContent='Đã nhập '+r.imported+' bản ghi'}
+  catch(x){$('#im').className='err';$('#im').textContent=x.message}};
+
+const COL={catalog:'Món trong danh mục',concepts:'Concept decor',projects:'Dự án setup','projects/*/lines':'Dòng đồ của dự án','projects/*/checks':'Phòng đã kiểm'};
+async function loadStats(){const s=await api('GET','/api/stats');
+  $('#st').innerHTML=s.collections.map(c=>`<div><b>${c.n}</b>${esc(COL[c.col]||c.col)}</div>`).join('')+
+  `<div><b>${s.assets.n}</b>Ảnh (${(s.assets.bytes/1048576).toFixed(1)} MB)</div><div><b>${s.users}</b>Người dùng</div><div><b>${s.online}</b>Kết nối đang mở</div>`}
+</script>
+</body>
+</html>

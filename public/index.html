@@ -1,0 +1,1449 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sổ Setup Phòng</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: sticky top bar + one working column; project = summary strip, then tabbed work area (dự toán / mua hàng / kiểm phòng) */
+:root{
+  --bg:#ffffff; --surface:#ffffff; --sunk:#e9ede8; --line:#d6ddd5; --ink:#18221d; --muted:#5d6b63;
+  --pine:#1f5c48; --pine-soft:#dcebe3; --on-pine:#ffffff;
+  --ok:#23784f; --ok-soft:#dff1e6; --warn:#a56206; --warn-soft:#fbecd3; --bad:#b23b2e; --bad-soft:#f8e0dc; --wait:#2f5d9a; --wait-soft:#e0e9f6;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+}
+/* always light: the team asked for a white page even when the device is in dark mode */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--pine)}
+:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in,.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{display:flex;align-items:center;gap:20px;min-height:56px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.brand svg{color:var(--pine)}
+.nav{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.nav a{white-space:nowrap}
+.nav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500}
+.nav a[aria-current="page"]{background:var(--pine-soft);color:var(--pine)}
+.who{margin-left:auto;color:var(--muted);font-size:12px}
+.wrap{padding-block:24px 64px;display:flex;flex-direction:column;gap:20px}
+
+h1{font-family:var(--f-display);font-weight:600;font-size:28px;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:16px;margin:0;font-weight:600}
+.sub{color:var(--muted);margin:2px 0 0}
+.head{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--pine);border-color:var(--pine);color:var(--on-pine)}
+.btn.sm{padding:3px 9px;font-size:12px;border-radius:6px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ro .edit-only{display:none!important}
+body:not(.ro) .ro-only{display:none}
+
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:12px;color:var(--muted);font-weight:500}
+.inp{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
+textarea.inp{resize:vertical;min-height:60px}
+.cell-inp{border:1px solid transparent;background:transparent;border-radius:6px;padding:3px 6px;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.cell-inp:hover{border-color:var(--line)}
+.cell-inp:focus{border-color:var(--pine);background:var(--surface);outline:none}
+.ro .cell-inp{pointer-events:none}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-todo{background:var(--sunk);color:var(--muted)}
+.s-partial{background:var(--warn-soft);color:var(--warn)}
+.s-waiting{background:var(--wait-soft);color:var(--wait)}
+.s-done{background:var(--ok-soft);color:var(--ok)}
+.s-skip{background:transparent;color:var(--muted);font-weight:500}
+.s-have{background:var(--pine-soft);color:var(--pine)}
+.s-bad{background:var(--bad-soft);color:var(--bad)}
+.facts{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.fact{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.fact.on{background:var(--ok-soft);color:var(--ok)}
+.fact.off{color:var(--muted);border:1px dashed var(--line);font-weight:500}
+.linkbox{padding:10px 12px;border-radius:8px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.linkbox.ok{background:var(--ok-soft);color:var(--ok)} .linkbox.stale{background:var(--warn-soft);color:var(--warn)} .linkbox.bad{background:var(--bad-soft);color:var(--bad)}
+.linkbox .tools .inp,.linkbox .tools .btn{color:var(--ink)}
+
+.bar{height:6px;border-radius:999px;background:var(--sunk);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b-done{background:var(--ok)} .bar .b-wait{background:var(--wait)} .bar .b-part{background:var(--warn)}
+
+/* project cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit}
+.pcard:hover{border-color:var(--pine)}
+.pcard h2{font-family:var(--f-display);font-size:19px}
+.stage{font-size:12px;font-weight:600;color:var(--pine)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+
+/* project page */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.strip>div{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.strip .big{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.strip .small{font-size:12px;color:var(--muted)}
+@media (max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--pine)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:6px 11px;cursor:pointer;color:var(--muted);font-weight:500;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--pine-soft);color:var(--pine)}
+
+.tbl-wrap{overflow:auto;max-height:calc(100vh - var(--top-h,57px) - 120px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:240px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:820px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--sunk);position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px var(--line)}
+.tbl-wrap td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:inset -1px 0 var(--line)}
+.tbl-wrap th:first-child{left:0;z-index:3;box-shadow:inset -1px -1px var(--line)}
+@media (min-width:1100px){
+  .tbl-wrap{overflow:visible;max-height:none}
+  .tbl-wrap th{top:calc(var(--top-h,57px) + env(safe-area-inset-top,0px))}
+  .tbl-wrap th:first-child{border-top-left-radius:var(--r)}
+  .tbl-wrap th:last-child{border-top-right-radius:var(--r)}
+}
+td.r,th.r{text-align:right}
+tr.grp td,.tbl-wrap tr.grp td:first-child{background:var(--sunk);font-weight:600;font-size:13px}
+tr.grp td .muted{font-weight:500}
+tr.tot td,.tbl-wrap tr.tot td:first-child{font-weight:700;border-bottom:0;position:sticky;bottom:0;background:var(--pine-soft);box-shadow:inset 0 1px var(--line)}
+.tbl-wrap tr.tot td:first-child{left:0;z-index:2}
+.thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;background:var(--sunk);flex:none;display:block}
+.namecell{display:flex;gap:10px;align-items:center;min-width:200px}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+
+/* purchase list */
+.sup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sup-h{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sup-h h2{flex:1;min-width:140px}
+.prow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.qty3{display:grid;grid-template-columns:repeat(3,minmax(52px,1fr));gap:6px}
+.qty3 .field label{font-size:11px}
+.qty3 .cell-inp{border-color:var(--line);text-align:center;padding:4px}
+.prow .meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.prow .meta .inp{padding:4px 8px;font-size:13px}
+.prow .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+@media (max-width:760px){.prow{grid-template-columns:1fr;gap:8px}.prow .acts{flex-direction:row;align-items:center}}
+
+/* checks */
+.rooms{display:flex;gap:8px;flex-wrap:wrap}
+.room{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;min-width:96px;text-align:left}
+.room b{font-size:14px}
+.room[aria-pressed="true"]{border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine)}
+.dg{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--dg);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.dgsum{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface)} .dgsum summary{cursor:pointer}
+.dgrow{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)} .dgrow:first-of-type{border-top:0}
+.lnk{background:none;border:0;padding:0;color:var(--pine);text-decoration:underline;cursor:pointer;font:inherit}
+.room.ready{background:var(--ok-soft);border-color:var(--ok)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.marks{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.marks button{border:0;background:var(--surface);padding:6px 10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);border-left:1px solid var(--line);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){
+  .crow{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px}
+  .marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .marks button{padding:10px 4px;font-size:13px;min-height:44px}
+  .room{min-width:0;flex:1 1 calc(33% - 8px);padding:8px 10px}
+}
+.marks button:first-child{border-left:0}
+.marks button[aria-pressed="true"].m-ok{background:var(--ok);color:var(--surface)}
+.marks button[aria-pressed="true"].m-missing{background:var(--warn);color:var(--surface)}
+.marks button[aria-pressed="true"].m-broken{background:var(--bad);color:var(--surface)}
+.marks button[aria-pressed="true"].m-na{background:var(--sunk);color:var(--ink)}
+.ro .marks button{opacity:.6}
+.qrow{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.qrow .cell-inp{width:72px;border-color:var(--line);text-align:center}
+.qsum{min-width:96px;text-align:right}
+.kgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.concept{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.concept .ph{position:relative;width:100%;aspect-ratio:16/9;border:0;padding:0;background:var(--sunk);cursor:pointer;display:grid;place-items:center;color:var(--muted);font-size:12px;overflow:hidden}
+.concept .ph img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.concept .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.concept h2{font-family:var(--f-display);font-size:19px}
+.citems{display:flex;flex-direction:column;gap:6px}
+.ccrooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:12px 14px}
+.cgal{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line)}
+.cgal img{height:160px;width:auto;max-width:none;border-radius:8px;display:block;background:var(--sunk)}
+.signoff{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--sunk);flex-wrap:wrap}
+
+/* catalog */
+.cgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0}
+.ccard:hover{border-color:var(--pine)}
+.ccard .ph{position:relative;width:100%;aspect-ratio:4/3;flex:none;overflow:hidden;background:var(--sunk);display:grid;place-items:center;color:var(--muted);font-size:12px;max-width:100%}
+.ccard .ph img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+.ccard .bd{position:relative;background:var(--surface)}
+.ccard .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.ccard .nm{font-weight:600}
+.ccard .pr{font-weight:700;color:var(--pine)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+tr.crow-link{cursor:pointer}
+tr.crow-link:hover td,.tbl-wrap tr.crow-link:hover td:first-child{background:var(--pine-soft)}
+.clist td{vertical-align:top}
+.clist .namecell{align-items:flex-start}
+.clist .spec{white-space:pre-line;font-size:12px;color:var(--muted);max-width:280px}
+.clist .wrapcell{max-width:220px;font-size:13px;white-space:pre-line}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px)}
+dialog::backdrop{background:rgba(10,20,15,.45)}
+dialog{overflow:hidden}
+.dlg{display:flex;flex-direction:column;max-height:calc(100vh - 48px);min-height:0}
+.dlg-h,.dlg-f{flex:none;background:var(--surface)}
+.dlg-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dlg-h h2{flex:1;font-family:var(--f-display);font-size:19px}
+.dlg-b{padding:16px 20px;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start;flex:1 1 auto;min-height:0;min-inline-size:0;border:0;margin:0}
+.dlg-b .full{grid-column:1/-1}
+.dlg-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg-f .sp{flex:1}
+.dlg-scroll{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.dlg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border:0;margin:0;padding:0;min-width:0;min-inline-size:0}
+.dlg-grid .full{grid-column:1/-1}
+@media (max-width:560px){.dlg-b,.dlg-grid{grid-template-columns:minmax(0,1fr)}}
+.imgpick{display:flex;gap:12px;align-items:center}
+.imgpick.drag{outline:2px dashed var(--pine);outline-offset:4px;border-radius:8px}
+.imgpick img,.imgpick .noimg{width:88px;height:88px;border-radius:8px;object-fit:cover;background:var(--sunk);display:grid;place-items:center;font-size:11px;color:var(--muted);flex:none}
+.checklist{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.checklist label{display:flex;gap:8px;align-items:center;font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:500;z-index:50;max-width:calc(100vw - 32px)}
+.notice{padding:10px 14px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.pcard,.ccard,.btn{transition:border-color .15s}}
+</style>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#du-an"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-5h6v5"/></svg>Sổ Setup Phòng</a>
+  <nav class="nav" aria-label="Mục chính"><a href="#du-an" id="nav-p">Dự án setup</a><a href="#danh-muc" id="nav-c">Danh mục đồ</a><a href="#decor" id="nav-k">Decor</a><a href="#tieu-hao" id="nav-t">Đồ tiêu hao</a><a href="#dat-le" id="nav-q">Đặt lẻ</a></nav>
+  <span class="who" id="who"></span>
+</div></header>
+<main class="wrap" id="app">
+  <div class="empty"><b>Đang tải dữ liệu…</b><span>Danh sách dự án setup và danh mục đồ sẽ hiện ở đây.</span></div>
+</main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/shim.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+const GROUPS=['Cửa phòng','Phòng khách','Phòng ngủ','Nhà tắm','Bếp','Công cụ vệ sinh','Khác','Decor','Đầu tư chung'];
+// groups bought once per house (scope "shared"); Công cụ vệ sinh keeps its own heading instead of folding into Đầu tư chung
+const HOUSE_GROUPS=['Công cụ vệ sinh','Đầu tư chung'];
+const STAGES={plan:'Lên dự toán',buy:'Đang mua đồ',check:'Kiểm phòng',live:'Đã vận hành'};
+const ST={todo:'Chưa đặt',partial:'Đặt thiếu',waiting:'Chờ hàng',done:'Đã về đủ',have:'Có sẵn đủ',skip:'Không mua'};
+const MARKS=[['ok','Đủ'],['missing','Thiếu'],['broken','Hỏng'],['na','K.áp dụng']];
+const S={db:null,user:null,assets:null,downloads:null,uid:null,canWrite:true,
+  catalog:[],projects:[],concepts:[],lines:{},checks:{},loaded:{catalog:false,projects:false,concepts:false},
+  catGroup:'Tất cả',catQ:'',catView:(()=>{try{return localStorage.getItem('catView')||'list'}catch(e){return'list'}})(),buyFilter:'open',buyGroupBy:'supplier',buySup:'',catSup:'',catLinkOnly:false,catMissing:false,room:null,profiles:{},projQ:'',decQ:''};
+const subs={};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>Math.round(n||0).toLocaleString('vi-VN')+' ₫';
+const short=n=>{n=n||0;if(Math.abs(n)>=1e9)return(n/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tỷ';if(Math.abs(n)>=1e6)return(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';return n.toLocaleString('vi-VN')+' ₫'};
+// accepts Vietnamese money input: "60.000", "3.500.000", "60,000", "60000 ₫"; decimals as "1,5" or "1.5"
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;let s=String(v??'').replace(/[^\d.,-]/g,'');
+  if(/^-?\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');const n=parseFloat(s);return isFinite(n)?n:0};
+const blob=id=>id?'/_blob/'+id:'';
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+// a failed write never locks the page by itself: only a confirmed "no write permission" switches to view-only
+function fail(e){console.error(e);
+  if(e&&['invalid_argument','permission_denied','unauthenticated'].includes(e.code)){
+    const chk=S.user?S.user.can('data.write').catch(()=>null):Promise.resolve(null);chk.then(cw=>{if(cw!==true){setRO(true);toast('Tài khoản này chỉ có quyền XEM nên không lưu được. Xem hướng dẫn ở đầu trang');}});}
+  toast(e&&e.code==='quota_exceeded'?'Bộ nhớ dữ liệu đã đầy, xoá bớt dự án cũ rồi thử lại':'Chưa lưu được ('+((e&&(e.code||e.message))||'mất mạng?')+'). Kiểm tra mạng rồi bấm lại')}
+function setRO(on){S.canWrite=!on;document.body.classList.toggle('ro',on);render()}
+const roNotice=()=>S.canWrite?'':`<div class="notice"><b>Tài khoản này chỉ có quyền xem nên không đánh dấu hay sửa được, các dấu vừa bấm chưa được lưu.</b> Cách sửa: nhờ quản trị viên đổi vai trò tài khoản này sang "Biên tập" trong trang Quản trị, rồi tải lại trang.</div>`;
+
+/* ---------- calculations ---------- */
+// cleaning tools are counted per staff member of the house; lines made before this field existed count as 1 staff
+const isStaffG=g=>g==='Công cụ vệ sinh';
+// consumables (giấy, dầu gội…) live in their own project tab and are NOT part of the investment budget
+const CONS='Đồ tiêu hao';const isCons=x=>!!x&&(x.scope==='cons'||x.group===CONS);
+const isStaff=l=>l.scope==='shared'&&isStaffG(l.group);
+const staffOf=l=>l.staffCount==null||l.staffCount===''?1:num(l.staffCount);
+const projStaff=p=>p&&p.staff!=null&&p.staff!==''?num(p.staff):1;
+const need=l=>isRD(l)?conceptNeed(l)+num(l.spare):isStaff(l)?num(l.qtyPerRoom)*staffOf(l)+num(l.spare):l.scope==='shared'?num(l.qtyPerRoom)+num(l.spare):num(l.qtyPerRoom)*num(l.roomsCount)+num(l.spare);
+// decor concepts: reusable sets of decor items with photos and placement details
+const AREAS=['Đầu giường','Bàn ăn','Console','Khác'];
+const areaOf=c=>c&&AREAS.includes(c.area)?c.area:'Khác';
+// project.decorByRoom on: decor lines are counted per room from project.roomDecor[rk(room)] = {sets:[conceptId], items:{catalogId: qty}}
+const rdOn=p=>!!(p&&p.decorByRoom);
+const rdOf=(p,r)=>((p&&p.roomDecor)||{})[rk(r)]||{sets:[],items:{}};
+const conceptsOf=(p,r)=>(rdOf(p,r).sets||[]).map(id=>S.concepts.find(c=>c.id===id)).filter(Boolean);
+// concept items: {catalogId: {qty,color,size,pos,note}} (a bare number is read as qty)
+const itemOf=(c,cid)=>{const v=c&&c.items?c.items[cid]:null;return v==null?null:typeof v==='object'?v:{qty:num(v)}};
+const cQty=(c,cid)=>{const it=itemOf(c,cid);return it?num(it.qty):0};
+// off: {conceptId:[catalogId]} = items of a concept left out in this room only (the concept itself stays unchanged)
+const offOf=(p,r,kid)=>((rdOf(p,r).off||{})[kid])||[];
+const cQtyIn=(p,r,c,cid)=>offOf(p,r,c.id).includes(cid)?0:cQty(c,cid);
+const roomQty=(p,r,cid)=>conceptsOf(p,r).reduce((a,c)=>a+cQtyIn(p,r,c,cid),0)+num((rdOf(p,r).items||{})[cid]);
+// rooms whose decor is exactly the same (same concepts, same removed items, same single items & qty) share a group letter
+const rdSig=(p,r)=>{const d=rdOf(p,r);const ks=(d.sets||[]).filter(id=>S.concepts.some(c=>c.id===id)).sort();
+  const its=Object.entries(d.items||{}).filter(([k,q])=>num(q)>0).map(([k,q])=>k+'*'+num(q)).sort();if(!ks.length&&!its.length)return '';
+  return ks.map(k=>k+'-'+[...offOf(p,r,k)].sort().join('.')).join('|')+'#'+its.join('|')};
+const DGC=['#2f5d9a','#a56206','#23784f','#8a3fa0','#b23b2e','#0f7c86','#6b5a1e','#c2417a'];
+function rdGroups(p){const m=new Map();(p.rooms||[]).forEach(r=>{const g=rdSig(p,r);if(!g)return;if(!m.has(g))m.set(g,[]);m.get(g).push(r)});
+  const out={},list=[];[...m.values()].filter(rs=>rs.length>1).forEach((rs,i)=>{const L=i<26?String.fromCharCode(65+i):'N'+(i+1);const g={L,color:DGC[i%DGC.length],rooms:rs};list.push(g);rs.forEach(r=>out[r]=g)});return {by:out,list}}
+const rdParts=(p,r)=>{const d=rdOf(p,r);return (d.sets||[]).filter(id=>S.concepts.some(c=>c.id===id)).length+Object.values(d.items||{}).filter(q=>num(q)>0).length};
+const projOf=l=>S.projects.find(p=>p.id===l.pid);
+const conceptRooms=l=>{const p=projOf(l);return p?(p.rooms||[]).filter(r=>roomQty(p,r,l.catalogId)>0):[]};
+const conceptNeed=l=>{const p=projOf(l);return p?(p.rooms||[]).reduce((a,r)=>a+roomQty(p,r,l.catalogId),0):0};
+const cItems=c=>Object.keys((c&&c.items)||{}).map(k=>({c:S.catalog.find(x=>x.id===k),qty:cQty(c,k),it:itemOf(c,k)})).filter(x=>x.c&&x.qty>0);
+const cItemImg=(cs,cid)=>{for(const c of cs){const it=itemOf(c,cid);if(it&&it.img&&num(it.qty)>0)return it.img}return''};
+const cPerRoom=c=>cItems(c).reduce((a,x)=>a+x.qty*num(x.c.price),0);
+const isRD=l=>!!l.concept||(l.scope==='decor'&&rdOn(projOf(l)));
+function roomDecorCost(p,r){const ids=new Set();conceptsOf(p,r).forEach(c=>Object.keys(c.items||{}).forEach(k=>ids.add(k)));Object.keys(rdOf(p,r).items||{}).forEach(k=>ids.add(k));
+  return [...ids].reduce((a,cid)=>{const l=(S.lines[p.id]||[]).find(x=>x.id===cid);const c=S.catalog.find(x=>x.id===cid);return a+roomQty(p,r,cid)*num((l||c||{}).price)},0)}
+const buyQty=l=>Math.max(0,need(l)-num(l.onHand));
+const cost=l=>buyQty(l)*num(l.price);
+function status(l){const n=buyQty(l),o=num(l.ordered),r=num(l.received);
+  if(need(l)<=0)return'skip';if(n<=0)return'have';if(r>=n)return'done';if(o>=n)return'waiting';if(o>0)return'partial';return'todo'}
+function groupOf(l){return l.scope==='shared'?(l.group==='Công cụ vệ sinh'?l.group:'Đầu tư chung'):l.scope==='decor'?'Decor':(l.group||'Khác')}
+function gsort(a,b){return GROUPS.indexOf(groupOf(a))-GROUPS.indexOf(groupOf(b))||num(a.order)-num(b.order)||a.name.localeCompare(b.name,'vi')}
+function projLines(pid){return (S.lines[pid]||[]).slice().sort(gsort)}
+// search inside a project: accent-insensitive ("bat" finds "Bát"), every word must match somewhere in the line
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase();
+function matchQ(l){const q=fold(S.projQ).trim();if(!q)return true;
+  const hay=fold([l.name,l.spec,l.supplier,l.brand,l.sku,l.orderRef,l.note,groupOf(l),catOf(l).variant].join(' '));
+  return q.split(/\s+/).every(w=>hay.includes(w))}
+function projStats(p){
+  const all=projLines(p.id).filter(l=>need(l)>0);const ls=all.filter(l=>!isCons(l));const cons=all.filter(isCons).reduce((s,l)=>s+cost(l),0);const rooms=(p.rooms||[]);
+  const total=ls.reduce((s,l)=>s+cost(l),0);
+  const byScope=k=>ls.filter(l=>(l.scope||'room')===k).reduce((s,l)=>s+cost(l),0);
+  const cnt={todo:0,partial:0,waiting:0,done:0,have:0};ls.forEach(l=>cnt[status(l)]++);
+  const orderedVal=ls.reduce((s,l)=>s+Math.min(num(l.ordered),buyQty(l))*num(l.price),0);
+  const haveVal=ls.reduce((s,l)=>s+Math.min(num(l.onHand),need(l))*num(l.price),0);
+  const ck=S.checks[p.id]||{};const ready=rooms.filter(r=>ck[rk(r)]&&ck[rk(r)].readyAt).length;
+  return{total,cons,room:byScope('room'),decor:byScope('decor'),shared:byScope('shared'),n:ls.length-cnt.have,have:ls.filter(l=>num(l.onHand)>0).length,haveVal,cnt,orderedVal,ready,rooms:rooms.length,
+    perRoom:rooms.length?(byScope('room')+byScope('decor'))/rooms.length:0}
+}
+const rk=r=>'r-'+String(r).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,60);
+function parseRooms(s){s=String(s||'').trim();if(/^\d+$/.test(s)&&+s<=60)return Array.from({length:+s},(_,i)=>'Phòng '+(i+1));
+  const out=[];s.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^(\d+)\s*-\s*(\d+)$/);
+    if(m&&+m[2]>=+m[1]&&+m[2]-+m[1]<60){for(let i=+m[1];i<=+m[2];i++)out.push(String(i))}else out.push(x)});return[...new Set(out)]}
+
+/* ---------- routing & render ---------- */
+function route(){const h=location.hash.slice(1);
+  if(h==='danh-muc')return{v:'cat'};
+  if(h==='dat-le')return{v:'quick'};
+  if(h==='tieu-hao')return{v:'cons'};
+  if(h==='decor'||h==='decor-concept'||h==='concept')return{v:'decorlib',tab:h==='decor'?'items':'concept'};
+  const m=h.match(/^p-([a-z0-9]+)(?:-(du-toan|tieu-hao|decor|mua-hang|kiem-phong))?$/);if(m)return{v:'proj',pid:m[1],tab:m[2]||'du-toan'};
+  return{v:'list'}}
+let pending=false;
+function render(){
+  // hold re-render only while someone is typing (not for selects: on phones a picked select keeps focus and would freeze the page)
+  const a=document.activeElement;if(a&&a.matches&&a.matches('#app input:not([type=checkbox]):not([type=file]):not([disabled]),#app textarea')){pending=true;return}
+  pending=false;const r=route();
+  ['#nav-p','#nav-c','#nav-q','#nav-k','#nav-t'].forEach(x=>$(x).removeAttribute('aria-current'));
+  $(r.v==='cat'?'#nav-c':r.v==='cons'?'#nav-t':r.v==='quick'?'#nav-q':r.v==='decorlib'?'#nav-k':'#nav-p').setAttribute('aria-current','page');
+  const app=$('#app');
+  if(!S.db){app.innerHTML=S.noDb?`<div class="empty"><b>Không kết nối được kho dữ liệu</b><span>Kiểm tra máy chủ đang chạy rồi tải lại trang.</span></div>`:app.innerHTML;return}
+  if(r.v==='cat')app.innerHTML=viewCatalog();
+  else if(r.v==='quick')app.innerHTML=viewQuick();
+  else if(r.v==='cons')app.innerHTML=viewCons();
+  else if(r.v==='decorlib')app.innerHTML=viewDecorLib(r.tab);
+  else if(r.v==='proj')app.innerHTML=viewProject(r);
+  else app.innerHTML=viewList();
+  if(r.v==='proj')resolveNames();
+}
+document.addEventListener('focusout',e=>{const q=e.target.matches&&e.target.matches('#proj-q,#cat-q,#dec-q');setTimeout(()=>{if(pending||q)render()},0)});
+// phones don't move focus to a tapped button, so close the keyboard/field first; otherwise the screen would not refresh after the tap
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-act]'))return;const a=document.activeElement;
+  if(a&&a!==document.body&&a.matches&&a.matches('#app input,#app textarea,#app select'))a.blur()},true);
+addEventListener('hashchange',()=>{scrollTo(0,0);render()});
+
+/* ---------- views ---------- */
+function viewList(){
+  const ps=S.projects.slice().sort((a,b)=>(a.stage==='live')-(b.stage==='live')||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  const cards=ps.map(p=>{const s=projStats(p);const c=s.cnt;const tot=Math.max(1,s.n);
+    return `<a class="pcard" href="#p-${p.id}">
+      <div><div class="stage">${esc(STAGES[p.stage]||STAGES.plan)}</div><h2>${esc(p.name)}</h2><div class="muted tiny">${esc(p.roomType||'')}${p.roomType&&s.rooms?' · ':''}${s.rooms} phòng${p.target?' · dự kiến vận hành '+fmtDate(p.target):''}</div></div>
+      <dl class="kv num"><dt>Tổng dự toán</dt><dd><b>${vnd(s.total)}</b></dd><dt>Bình quân / phòng</dt><dd>${vnd(s.perRoom)}</dd></dl>
+      <div><div class="bar" title="Tiến độ mua đồ"><i class="b-done" style="width:${c.done/tot*100}%"></i><i class="b-wait" style="width:${c.waiting/tot*100}%"></i><i class="b-part" style="width:${c.partial/tot*100}%"></i></div>
+      <div class="tiny muted num" style="margin-top:6px">${c.done}/${s.n} món đã về đủ · ${c.waiting} chờ hàng · ${c.todo+c.partial} cần đặt${s.have?' · '+s.have+' món có sẵn':''}</div></div>
+      <div class="tiny num"><b>${s.ready}/${s.rooms}</b> <span class="muted">phòng đã kiểm xong, sẵn sàng vận hành</span></div>
+    </a>`}).join('');
+  return `<div class="head"><div><div class="eyebrow">Nhà mới cần setup</div><h1>Dự án setup</h1><p class="sub">Mỗi dự án là một căn nhà: lên dự toán từ danh mục, theo dõi đặt hàng, kiểm từng phòng trước khi mở bán.</p></div>
+    <button class="btn pri edit-only" data-act="new-proj">+ Tạo dự án setup</button></div>
+    ${!S.loaded.projects?'<div class="empty">Đang tải dự án…</div>':ps.length?`<div class="grid">${cards}</div>`:
+    `<div class="empty"><b>Chưa có dự án nào</b><span>Bấm “Tạo dự án setup”, nhập tên nhà và danh sách phòng. Dự toán sẽ tự lấy từ danh mục đồ.</span></div>`}`
+}
+function fmtDate(d){if(!d)return'';const[y,m,dd]=String(d).split('-');return dd&&m?`${dd}/${m}/${y}`:d}
+
+function viewProject(r){
+  const p=S.projects.find(x=>x.id===r.pid);
+  if(!p)return S.loaded.projects?`<div class="empty"><b>Không tìm thấy dự án</b><a href="#du-an">Về danh sách dự án</a></div>`:'<div class="empty">Đang tải…</div>';
+  const s=projStats(p);const c=s.cnt;const tot=Math.max(1,s.n);
+  const tab=(k,l)=>`<a href="#p-${p.id}-${k}" ${r.tab===k?'aria-current="page"':''}>${l}</a>`;
+  let body='';
+  if(!S.lines[p.id])body='<div class="empty">Đang tải danh sách đồ…</div>';
+  else if(r.tab==='mua-hang')body=viewBuy(p);
+  else if(r.tab==='kiem-phong')body=viewCheck(p);
+  else if(r.tab==='decor')body=viewDecor(p);
+  else if(r.tab==='tieu-hao')body=viewBudget(p,s,true);
+  else body=viewBudget(p,s);
+  return `<div class="head"><div><a href="#du-an" class="tiny">← Tất cả dự án</a><h1 style="margin-top:4px">${esc(p.name)}</h1>
+      <p class="sub">${esc([p.address,p.roomType,s.rooms+' phòng',p.staff?num(p.staff)+' nhân viên dọn dẹp':'',p.target?'vận hành dự kiến '+fmtDate(p.target):''].filter(Boolean).join(' · '))}</p></div>
+    <div class="tools"><select class="inp edit-only" id="f-stage-${p.id}" data-proj-field="stage" style="width:auto">${Object.entries(STAGES).map(([k,v])=>`<option value="${k}" ${p.stage===k?'selected':''}>${v}</option>`).join('')}</select>
+      <button class="btn edit-only" data-act="edit-proj">Sửa thông tin</button></div></div>
+    <section class="strip num" aria-label="Tóm tắt dự án">
+      <div><span class="eyebrow">Tổng dự toán</span><span class="big">${short(s.total)}</span><span class="small">Đồ phòng ${short(s.room)} · Decor ${short(s.decor)} · Chung ${short(s.shared)}${s.haveVal?' · đồ có sẵn tiết kiệm '+short(s.haveVal):''}${s.cons?' · tiêu hao (ngoài dự toán) '+short(s.cons):''}</span></div>
+      <div><span class="eyebrow">Bình quân / phòng</span><span class="big">${short(s.perRoom)}</span><span class="small">đồ thiết yếu + decor, chưa gồm đầu tư chung</span></div>
+      <div><span class="eyebrow">Mua đồ</span><span class="big">${c.done}<span class="small"> / ${s.n} món về đủ</span></span>
+        <div class="bar"><i class="b-done" style="width:${c.done/tot*100}%"></i><i class="b-wait" style="width:${c.waiting/tot*100}%"></i><i class="b-part" style="width:${c.partial/tot*100}%"></i></div>
+        <span class="small">${c.todo} chưa đặt · ${c.partial} đặt thiếu · ${c.waiting} chờ hàng${s.have?' · '+s.have+' món có sẵn':''}</span></div>
+      <div><span class="eyebrow">Kiểm phòng</span><span class="big">${s.ready}<span class="small"> / ${s.rooms} phòng sẵn sàng</span></span>
+        <div class="bar"><i class="b-done" style="width:${s.rooms?s.ready/s.rooms*100:0}%"></i></div><span class="small">Đã đặt ${short(s.orderedVal)} / ${short(s.total)}</span></div>
+    </section>
+    <nav class="tabs" aria-label="Công việc">${tab('du-toan','Dự toán')}${tab('decor','Decor phòng')}${tab('mua-hang','Đặt & theo dõi hàng')}${tab('kiem-phong','Kiểm trước vận hành')}</nav>
+    ${S.lines[p.id]?`<div class="tools"><input class="inp" id="proj-q" type="search" enterkeyhint="search" placeholder="Tìm món, nơi đặt, mã đơn, ghi chú…" value="${esc(S.projQ)}" style="max-width:360px" aria-label="Tìm món trong dự án">
+      ${S.projQ?`<span class="tiny muted num">${projLines(p.id).filter(matchQ).length} món khớp “${esc(S.projQ)}”</span><button class="btn sm" data-act="clear-q">Xoá tìm kiếm</button>`:''}</div>`:''}
+    ${body}`
+}
+
+function viewBudget(p,s,cons){
+  const ls=projLines(p.id).filter(l=>!!cons===isCons(l));const gtot=ls.filter(l=>need(l)>0).reduce((a,l)=>a+cost(l),0);const groups={};ls.filter(matchQ).forEach(l=>(groups[groupOf(l)]=groups[groupOf(l)]||[]).push(l));
+  const rows=GROUPS.filter(g=>groups[g]).map(g=>{const gl=groups[g];const sum=gl.reduce((a,l)=>a+cost(l),0);
+    return `<tr class="grp"><td colspan="8">${esc(g)} <span class="muted">· ${gl.length} món${isStaffG(g)?' · số lượng tính theo nhân viên dọn dẹp (SL/người × số người dọn)':''}${g==='Decor'&&gl.some(l=>isRD(l))?' · món “theo phòng” tính theo decor đã ghép cho từng phòng (tab Decor phòng)':''}</span></td><td class="r num">${vnd(sum)}</td><td></td></tr>`+
+    gl.map(l=>{const sh=l.scope==='shared',st=isStaff(l);return `<tr>
+      <td><div class="namecell">${l.image?`<img class="thumb" src="${blob(l.image)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<div><div>${esc(l.name)}</div><div class="tiny muted">${esc(l.unit||'')}${l.supplier?' · '+esc(firstLine(l.supplier)):''}</div></div></div></td>
+      <td class="r">${isRD(l)?'<span class="tiny muted">theo phòng</span>':`<input class="cell-inp" id="f-${l.id}-qtyPerRoom" data-line="${l.id}" data-field="qtyPerRoom" value="${num(l.qtyPerRoom)}" inputmode="decimal" aria-label="${st?'SL mỗi nhân viên dọn dẹp':sh?'Số lượng':'SL mỗi phòng'}">${st?'<div class="tiny muted">/ người</div>':''}`}</td>
+      <td class="r">${isRD(l)?`<span class="num" title="${esc(conceptRooms(l).join(', '))}">${conceptRooms(l).length} phòng</span>`:st?`<input class="cell-inp" id="f-${l.id}-staffCount" data-line="${l.id}" data-field="staffCount" value="${staffOf(l)}" inputmode="numeric" aria-label="Số nhân viên dọn dẹp" title="Số nhân viên dọn dẹp"><div class="tiny muted">người dọn</div>`:sh?'<span class="muted">—</span>':`<input class="cell-inp" id="f-${l.id}-roomsCount" data-line="${l.id}" data-field="roomsCount" value="${num(l.roomsCount)}" inputmode="numeric" aria-label="Số phòng áp dụng">`}</td>
+      <td class="r"><input class="cell-inp" id="f-${l.id}-spare" data-line="${l.id}" data-field="spare" value="${num(l.spare)}" inputmode="numeric" aria-label="Dự phòng"></td>
+      <td class="r num"><b>${need(l)}</b></td>
+      <td class="r"><input class="cell-inp" id="f-${l.id}-onHand" data-line="${l.id}" data-field="onHand" value="${num(l.onHand)}" inputmode="numeric" aria-label="Số lượng cơ sở đã có sẵn" style="${num(l.onHand)?'color:var(--pine);font-weight:600':''}"></td>
+      <td class="r num">${buyQty(l)?'<b>'+buyQty(l)+'</b>':need(l)<=0?'<span class="muted">—</span>':'<span class="pill s-have">Đủ</span>'}</td>
+      <td class="r"><input class="cell-inp" id="f-${l.id}-price" data-line="${l.id}" data-field="price" value="${num(l.price).toLocaleString('vi-VN')}" inputmode="numeric" aria-label="Đơn giá"></td>
+      <td class="r num">${vnd(cost(l))}</td>
+      <td class="r"><button class="btn sm ghost edit-only" data-act="del-line" data-line="${l.id}" aria-label="Bỏ món này khỏi dự án">Bỏ</button></td></tr>`}).join('')}).join('');
+  const inP=new Set(projLines(p.id).map(l=>l.catalogId));const avail=S.catalog.filter(c=>!inP.has(c.id)&&!!cons===isCons(c)).sort(gsortCat);
+  const nDiff=ls.filter(catDiff).length;
+  return `<div class="tools"><span class="muted tiny">${cons?`<b>Đồ tiêu hao không tính vào dự toán đầu tư.</b> Đây là lượng cần chuẩn bị ban đầu: Cần có = SL/phòng × số phòng + dự phòng. Thêm món mới ở Danh mục đồ với Khu vực “${CONS}”. Đồ tiêu hao vẫn có trong Đặt hàng và Kiểm phòng.`:`Cần có = SL/phòng × số phòng + dự phòng; Công cụ vệ sinh = SL/người × số nhân viên dọn dẹp (${projStaff(p)} người, sửa ở “Sửa thông tin”) + dự phòng. Nhập “Có sẵn” khi khảo sát cơ sở: chỉ phần cần mua thêm được tính tiền và đưa sang đặt hàng, nhưng món có sẵn vẫn nằm trong danh sách kiểm phòng. Đồ tiêu hao nằm ở tab riêng, không tính vào đây.`}</span><span class="sp"></span>
+      <select class="inp edit-only" id="add-line" style="width:auto;max-width:260px"><option value="">+ Thêm món từ danh mục…</option>${avail.map(c=>`<option value="${c.id}">${esc(groupOfCat(c))} · ${esc(c.name)}</option>`).join('')}</select>
+      <button class="btn edit-only${nDiff?' pri':''}" data-act="sync-cat" title="Lấy giá, nơi đặt, link, ảnh mới nhất từ Danh mục đồ">Cập nhật theo danh mục${nDiff?' ('+nDiff+' món lệch)':''}</button>
+      ${cons?'':'<button class="btn" data-act="export-proj-room" title="File Excel 1 phòng của dự án này gồm món gì, số lượng bao nhiêu, kèm ảnh">Tải phiếu phòng mẫu (Excel)</button>'}<button class="btn" data-act="export" data-v="${cons?'cons':''}">${cons?'Tải bảng đồ tiêu hao (Excel)':'Tải bảng dự toán (Excel, kèm ảnh)'}</button></div>
+    ${cons?'':decorHint(p)}
+    <div class="tbl-wrap"><table><thead><tr><th>Món đồ</th><th class="r">SL/phòng</th><th class="r">Số phòng / Người dọn</th><th class="r">Dự phòng</th><th class="r">Cần có</th><th class="r">Có sẵn</th><th class="r">Cần mua</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th><th></th></tr></thead>
+    <tbody>${rows||`<tr><td colspan="10" class="muted">${S.projQ?'Không có món nào khớp tìm kiếm.':cons?'Dự án chưa có đồ tiêu hao. Chọn ở ô “Thêm món từ danh mục” phía trên (món thuộc Khu vực “'+CONS+'” trong Danh mục đồ).':'Dự án chưa có món nào. Thêm món từ danh mục ở trên.'}</td></tr>`}
+    <tr class="tot"><td colspan="8">${cons?'Tổng đồ tiêu hao (ngoài dự toán đầu tư)':'Tổng dự toán (phần cần mua)'}</td><td class="r num">${vnd(cons?gtot:s.total)}</td><td></td></tr></tbody></table></div>`
+}
+// sync a project line with its catalog item: only purchase info; quantities, on-hand, order progress and notes stay with the project
+const SYNC_F=[['name','Tên'],['price','Đơn giá'],['supplier','Nơi đặt'],['link','Link'],['image','Ảnh'],['unit','Đơn vị'],['spec','Thông số'],['sku','Mã SP'],['brand','Thương hiệu'],['group','Khu vực']];
+function catDiff(l){const c=S.catalog.find(x=>x.id===l.catalogId);if(!c)return null;
+  const ch=SYNC_F.map(([k,t])=>{const a=k==='price'?num(l[k]):String(l[k]||'').trim(),b=k==='price'?num(c[k]):String(c[k]||'').trim();
+    return b&&a!==b?{k,t,a,b}:null}).filter(Boolean);return ch.length?ch:null}
+function syncVal(k,v){if(!v)return'(trống)';if(k==='price')return vnd(v);if(k==='image')return'ảnh mới';
+  if(k==='link'){try{return new URL(v).hostname.replace(/^www\./,'')}catch(e){return'link'}}
+  v=String(v).split('\n').join(' · ');return v.length>60?v.slice(0,58)+'…':v}
+function openSync(p){const rows=projLines(p.id).map(l=>({l,ch:catDiff(l)})).filter(x=>x.ch);
+  if(!rows.length)return toast('Dự án đã khớp với danh mục, không có gì cần cập nhật');
+  dlg(`<form class="dlg" id="sync-form"><div class="dlg-h"><h2>Cập nhật theo danh mục</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b dlg-scroll"><p class="tiny muted" style="margin:0 0 10px">${rows.length} món trong dự án khác với Danh mục đồ. Cập nhật sẽ lấy tên, đơn giá, nơi đặt, link, ảnh, thông số mới nhất. Số lượng, có sẵn, đã đặt, đã về và ghi chú của dự án giữ nguyên. Bỏ chọn món nào muốn giữ như cũ.</p>
+  <div class="checklist" style="max-height:none;gap:10px">${rows.map(({l,ch})=>{const locked=num(l.ordered)>0&&ch.some(x=>x.k==='price');
+    return `<label style="align-items:flex-start"><input type="checkbox" name="sync" value="${esc(l.id)}" ${locked?'':'checked'} style="margin-top:3px"><span><b>${esc(l.name)}</b>
+      ${locked?`<br><span class="tiny" style="color:var(--warn)">Đã đặt ${num(l.ordered)} ${esc(l.unit||'cái')}, giá có thể đã chốt với shop nên mặc định không đổi</span>`:''}
+      ${ch.map(x=>`<br><span class="tiny muted">${x.t}: ${esc(syncVal(x.k,x.a))} → <b style="color:var(--ink)">${esc(syncVal(x.k,x.b))}</b></span>`).join('')}</span></label>`}).join('')}</div></div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri" id="sync-go">Cập nhật các món đã chọn</button></div></form>`);
+  $('#sync-form').onsubmit=async ev=>{ev.preventDefault();const ids=[...document.querySelectorAll('input[name=sync]:checked')].map(x=>x.value);
+    if(!ids.length)return toast('Chưa chọn món nào');const btn=$('#sync-go');btn.disabled=true;let i=0;
+    for(const id of ids){const r=rows.find(x=>x.l.id===id);if(!r)continue;i++;btn.textContent=`Đang cập nhật… ${i}/${ids.length}`;
+      const patch={};r.ch.forEach(x=>patch[x.k]=x.b);await updLine(p.id,id,patch)}
+    $('#dlg').close();toast(`Đã cập nhật ${i} món theo danh mục`)}}
+const firstLine=s=>String(s||'').split('\n')[0].replace(/^\d+\.\s*/,'');
+const supKey=s=>firstLine(s).toLowerCase().replace(/\s+/g,'')||'_none';
+function supLabels(arr){const m={};arr.forEach(x=>{const k=supKey(x.supplier);if(!m[k])m[k]=firstLine(x.supplier)||'Chưa có nơi đặt'});return m}
+const catOf=l=>S.catalog.find(c=>c.id===l.catalogId)||{};
+const skuOf=l=>l.sku||catOf(l).sku||'';
+const brandOf=l=>l.brand||catOf(l).brand||'';
+// still to order = need − what is already on its way; goods that arrived count too (received can be logged without ordered, or exceed it)
+const remain=l=>Math.max(0,buyQty(l)-Math.max(num(l.ordered),num(l.received)));
+const variantOf=l=>catOf(l).variant||l.variant||'';
+const linkOf=l=>catOf(l).link||l.link||'';
+const STALE_DAYS=60;
+const dm=d=>d?new Date(d).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+function linkState(c){if(!c||!c.link)return'none';if(c.linkIssue)return'bad';if(!c.linkCheckedAt||Date.now()-new Date(c.linkCheckedAt).getTime()>STALE_DAYS*864e5)return'stale';return'ok'}
+const FACTS=[['link','Link mua'],['supplier','Nơi mua'],['variant','Phân loại']];
+const hasFact=(c,k)=>k==='link'?/^https?:\/\//.test(c.link||''):!!String(c[k]||'').trim();
+const missingFacts=c=>FACTS.filter(([k])=>!hasFact(c,k)).length;
+const factChips=c=>`<span class="facts">${FACTS.map(([k,t])=>hasFact(c,k)?`<span class="fact on" title="${esc(k==='link'?c.link:firstLine(c[k]))}">✓ ${t}</span>`:`<span class="fact off">– Thiếu ${t.toLowerCase()}</span>`).join('')}</span>`;
+function linkBadge(c){const s=linkState(c);if(s==='bad')return`<span class="pill s-bad" title="${esc((c.linkIssue&&c.linkIssue.msg)||'')}">Link sai / đổi mẫu</span>`;if(s==='stale')return'<span class="pill s-partial">Cần kiểm lại link</span>';return''}
+function linkStatusText(c){const s=linkState(c);
+  if(s==='bad')return`Đã báo link sai ngày ${dm(c.linkIssue.at)}: ${c.linkIssue.msg||''}. Dán link mới (hoặc chuyển link dự phòng lên) rồi bấm Lưu. Nếu link đã ổn trở lại, bấm “Vẫn đúng mẫu”.`;
+  if(s==='stale')return(c.linkCheckedAt?`Link kiểm lần cuối ${dm(c.linkCheckedAt)}, đã quá ${STALE_DAYS} ngày.`:'Link chưa được kiểm lần nào.')+' Mở link, so ảnh, phân loại và giá với danh mục rồi xác nhận.';
+  return`Link kiểm lần cuối ${dm(c.linkCheckedAt)}: đúng mẫu.`}
+const LINK_ISSUES=['Đổi sang sản phẩm khác','Đổi thông số / phân loại','Hết hàng hoặc link không mở được','Giá tăng nhiều so với danh mục','Shop đổi hoặc ngừng bán'];
+async function markLinkOk(cid){await S.db.doc('catalog/'+cid).update({linkCheckedAt:new Date().toISOString(),linkCheckedBy:S.uid||'',linkIssue:null});toast('Đã ghi nhận link vẫn đúng mẫu')}
+async function reportLink(cid,msg){await S.db.doc('catalog/'+cid).update({linkIssue:{at:new Date().toISOString(),by:S.uid||'',msg}});toast('Đã báo link sai, món này được đánh dấu đỏ trong danh mục')}
+function openLinkIssue(cid){const c=S.catalog.find(x=>x.id===cid);if(!c)return;
+  dlg(`<form class="dlg" id="issue-form"><div class="dlg-h"><h2>Báo link sai: ${esc(c.name)}</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b dlg-scroll"><div class="dlg-grid">
+    <div class="field full"><label for="is-reason">Link đang bị gì?</label><select class="inp" id="is-reason">${LINK_ISSUES.map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div class="field full"><label for="is-detail">Chi tiết (không bắt buộc)</label><textarea class="inp" id="is-detail" rows="3" placeholder="VD: phân loại Trắng 300ml không còn, chỉ còn 500ml"></textarea></div>
+    ${c.link2?`<p class="full tiny">Món này có link dự phòng: <a href="${esc(c.link2)}" target="_blank" rel="noopener">mở link dự phòng ↗</a></p>`:''}
+  </div></div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri">Báo link sai</button></div></form>`);
+  $('#issue-form').onsubmit=async ev=>{ev.preventDefault();const d=$('#is-detail').value.trim();try{await reportLink(cid,$('#is-reason').value+(d?': '+d:''));$('#dlg').close()}catch(err){fail(err)}}}
+function linkHtml(l){const c=catOf(l);const link=linkOf(l);
+  return `${link?` · <a href="${esc(link)}" target="_blank" rel="noopener">Link đặt hàng ↗</a>`:''}${c.link2?` · <a href="${esc(c.link2)}" target="_blank" rel="noopener">Dự phòng ↗</a>`:''}${c.id?' '+linkBadge(c):''}`}
+const groupOfCat=c=>c.scope==='shared'?(c.group==='Công cụ vệ sinh'?c.group:'Đầu tư chung'):c.scope==='decor'?'Decor':(c.group||'Khác');
+const qtyLabel=g=>g==='Decor'?'SL mặc định / phòng':isStaffG(g)?'Số lượng / nhân viên dọn dẹp':HOUSE_GROUPS.includes(g)?'Số lượng / nhà':'Số lượng / phòng';
+const perTxt=c=>c.scope==='shared'?(isStaffG(c.group)?' / người dọn':' / nhà'):' / phòng';
+function gsortCat(a,b){return GROUPS.indexOf(groupOfCat(a))-GROUPS.indexOf(groupOfCat(b))||num(a.order)-num(b.order)}
+
+function viewBuy(p){
+  const all=projLines(p.id).filter(l=>buyQty(l)>0&&matchQ(l));
+  const f=S.buyFilter;const ls=all.filter(l=>{const s=status(l);return f==='all'||(f==='open'&&(s==='todo'||s==='partial'))||(f==='waiting'&&s==='waiting')||(f==='done'&&s==='done')});
+  const labels=supLabels(all);if(S.buySup&&!labels[S.buySup])S.buySup='';
+  const mode=buyMode();const bySup=mode==='supplier';const key=buyKey;
+  const groups={};ls.filter(l=>!S.buySup||supKey(l.supplier)===S.buySup).forEach(l=>(groups[key(l)]=groups[key(l)]||[]).push(l));
+  const names=Object.keys(groups).sort((a,b)=>mode==='group'?GROUPS.indexOf(a)-GROUPS.indexOf(b):(a==='_none')-(b==='_none')||(mode==='order'?a.localeCompare(b,'vi'):groups[b].length-groups[a].length));
+  const supOpts=Object.keys(labels).sort((a,b)=>labels[a].localeCompare(labels[b],'vi')).map(k=>{const c=all.filter(l=>supKey(l.supplier)===k&&remain(l)>0).length;
+    return `<option value="${esc(k)}" ${S.buySup===k?'selected':''}>${esc(labels[k])}${c?' · '+c+' món cần đặt':''}</option>`}).join('');
+  const n=k=>all.filter(l=>{const s=status(l);return k==='open'?(s==='todo'||s==='partial'):s===k}).length;
+  const seg=(k,l)=>`<button data-act="buy-filter" data-v="${k}" aria-pressed="${f===k}">${l}</button>`;
+  const blocks=names.map(g=>{const gl=groups[g];const left=gl.reduce((s,l)=>s+remain(l)*num(l.price),0);
+    const open=gl.filter(l=>remain(l)>0).length;
+    const arr=gl.filter(waitingIn).length;
+    return `<section class="sup"><div class="sup-h"><h2>${esc(bySup?labels[g]:mode==='order'?orderLabel(g):g)}</h2><span class="muted tiny num">${gl.length} món${left?' · cần đặt thêm '+vnd(left):''}${arr?' · '+arr+' món chờ về':''}</span>
+      ${arr&&!S.projQ?`<button class="btn sm pri edit-only" data-act="mark-group-received" data-g="${esc(g)}" title="Ghi Đã về = Đã đặt cho mọi món đang chờ trong nhóm. Món nào thiếu hoặc hỏng thì sửa ô Đã về và ghi chú sau">Hàng đã đặt về đủ (${arr} món)</button>`:''}
+      ${S.projQ&&open?'<span class="tiny muted">Xoá tìm kiếm để xuất phiếu cả nhóm</span>':''}${open&&!S.projQ?`<button class="btn sm pri" data-act="export-order" data-g="${esc(g)}">Xuất phiếu đặt hàng (Excel)</button>
+      <button class="btn sm" data-act="copy-order" data-g="${esc(g)}">Sao chép chữ</button>
+      <button class="btn sm edit-only" data-act="mark-group-ordered" data-g="${esc(g)}">Đã gửi đơn → đánh dấu đã đặt</button>`:''}</div>
+      ${gl.map(l=>buyRow(l)).join('')}</section>`}).join('');
+  return `<div class="tools"><div class="seg" role="group" aria-label="Lọc theo trạng thái">${seg('open','Cần đặt ('+n('open')+')')}${seg('waiting','Chờ hàng ('+n('waiting')+')')}${seg('done','Đã về đủ ('+n('done')+')')}${seg('all','Tất cả')}</div>
+    <select class="inp" id="buy-sup" style="width:auto;max-width:280px" aria-label="Lọc theo nơi đặt"><option value="">Tất cả nơi đặt</option>${supOpts}</select>
+    <span class="sp"></span><span class="tiny muted">Nhóm theo</span><div class="seg" role="group" aria-label="Nhóm theo">
+    <button data-act="buy-group" data-v="supplier" aria-pressed="${S.buyGroupBy==='supplier'}">Nơi đặt</button><button data-act="buy-group" data-v="order" aria-pressed="${S.buyGroupBy==='order'}">Đơn hàng</button><button data-act="buy-group" data-v="group" aria-pressed="${S.buyGroupBy==='group'}">Khu vực</button></div></div>
+    <div class="tools"><span class="tiny muted">Đơn có đủ thông số, kích thước, vị trí và phòng của từng món:</span><button class="btn sm pri" data-act="spec-order" data-v="tranh">Đơn tranh (Excel)</button>${S.projQ.trim()&&fold(S.projQ).trim()!=='tranh'?`<button class="btn sm" data-act="spec-order" data-v="${esc(S.projQ.trim())}">Đơn các món khớp “${esc(S.projQ.trim())}” (Excel)</button>`:''}</div>
+    ${blocks||`<div class="empty"><b>Không có món nào ở mục này</b><span>${S.projQ?'Không có món nào khớp tìm kiếm ở mục này. Thử chọn “Tất cả” hoặc từ khoá khác.':f==='open'?'Mọi món đều đã được đặt. Chuyển sang “Chờ hàng” để theo dõi hàng về.':'Chọn bộ lọc khác để xem.'}</span></div>`}`
+}
+function buyRow(l){const s=status(l);const n=buyQty(l);
+  return `<div class="prow">
+    <div class="namecell">${l.image?`<img class="thumb" src="${blob(l.image)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}
+      <div style="min-width:0"><div><b>${esc(l.name)}</b></div><div class="tiny muted">${esc([l.spec?l.spec.split('\n').join(' · '):'',variantOf(l)?'Phân loại: '+variantOf(l):''].filter(Boolean).join(' · '))}</div>
+      <div class="tiny"><span class="pill s-${s}">${ST[s]}</span> <span class="muted num">${vnd(num(l.price))}/${esc(l.unit||'cái')}${num(l.onHand)?' · cơ sở có sẵn '+num(l.onHand)+', cần có '+need(l):''}</span>${linkHtml(l)}</div></div></div>
+    <div class="qty3 num">
+      <div class="field"><label for="f-${l.id}-need">Cần mua</label><input class="cell-inp" id="f-${l.id}-need" value="${n}" disabled></div>
+      <div class="field"><label for="f-${l.id}-ordered">Đã đặt</label><input class="cell-inp" id="f-${l.id}-ordered" data-line="${l.id}" data-field="ordered" value="${num(l.ordered)}" inputmode="numeric"></div>
+      <div class="field"><label for="f-${l.id}-received">Đã về</label><input class="cell-inp" id="f-${l.id}-received" data-line="${l.id}" data-field="received" value="${num(l.received)}" inputmode="numeric"></div>
+    </div>
+    <div class="meta"><input class="inp" id="f-${l.id}-orderRef" data-line="${l.id}" data-field="orderRef" value="${esc(l.orderRef||'')}" placeholder="Mã đơn / người đặt" aria-label="Mã đơn hoặc người đặt">
+      <input class="inp" id="f-${l.id}-note" data-line="${l.id}" data-field="note" value="${esc(l.note||'')}" placeholder="Ghi chú (ngày giao, lỗi hàng…)" aria-label="Ghi chú">
+      ${l.updatedBy?`<span class="tiny muted" data-who="${esc(l.updatedBy)}" data-when="${esc(l.updatedAt||'')}"></span>`:''}</div>
+    <div class="acts edit-only">${catOf(l).id&&linkOf(l)?`<span style="display:flex;gap:2px"><button class="btn sm ghost" data-act="link-ok" data-id="${catOf(l).id}" title="Đã mở link và thấy vẫn đúng mẫu">Link đúng</button><button class="btn sm ghost" data-act="link-bad" data-id="${catOf(l).id}">Báo link sai</button></span>`:''}${num(l.ordered)<n?`<button class="btn sm" data-act="mark-ordered" data-line="${l.id}">Đã đặt đủ</button>`:''}${num(l.received)<n?`<button class="btn sm" data-act="mark-received" data-line="${l.id}">Đã về đủ</button>`:''}</div>
+  </div>`}
+
+function viewCheck(p){
+  const rooms=p.rooms||[];const ck=S.checks[p.id]||{};
+  const roomLines=projLines(p.id).filter(l=>need(l)>0&&l.scope!=='shared');
+  const sharedLines=projLines(p.id).filter(l=>need(l)>0&&l.scope==='shared');
+  const spaces=[...rooms,'Khu chung'];
+  if(!S.room||!spaces.includes(S.room))S.room=rooms[0]||'Khu chung';
+  const linesFor=r=>r==='Khu chung'?sharedLines:roomLines.filter(l=>!isRD(l)||roomQty(p,r,l.catalogId)>0);
+  const prog=r=>{const lines=linesFor(r);const m=(ck[rk(r)]||{}).marks||{};
+    const done=lines.filter(l=>m[l.id]==='ok'||m[l.id]==='na').length;const bad=lines.filter(l=>m[l.id]==='missing'||m[l.id]==='broken').length;return{done,bad,n:lines.length}};
+  const chips=spaces.map(r=>{const g=prog(r);const ready=(ck[rk(r)]||{}).readyAt;
+    return `<button class="room ${ready?'ready':''}" data-act="pick-room" data-v="${esc(r)}" aria-pressed="${S.room===r}"><b>${esc(r)}</b>${(n=>conceptsOf(p,r).length||n?`<span class="tiny muted">${esc([...conceptsOf(p,r).map(c=>c.name),...(n?[n+' món decor lẻ']:[])].join(' · '))}</span>`:'')(r==='Khu chung'?0:Object.values(rdOf(p,r).items||{}).filter(q=>num(q)>0).length)}
+      <span class="tiny ${g.bad?'':'muted'} num" style="${g.bad?'color:var(--bad)':''}">${ready?'Sẵn sàng':g.done+'/'+g.n+(g.bad?' · '+g.bad+' lỗi':'')}</span></button>`}).join('');
+  const cur=S.room;const lines=linesFor(cur);const curCs=cur==='Khu chung'?[]:conceptsOf(p,cur);const doc=ck[rk(cur)]||{};const m=doc.marks||{};const notes=doc.notes||{};
+  const g=prog(cur);const all=g.done===g.n&&g.n>0;
+  const byG={};lines.filter(matchQ).forEach(l=>(byG[groupOf(l)]=byG[groupOf(l)]||[]).push(l));
+  const list=['Decor',...GROUPS.filter(g=>g!=='Decor')].filter(x=>byG[x]).map(x=>`<div class="sup-h" style="background:var(--sunk)"><h2 style="font-size:13px">${esc(x)}</h2></div>`+byG[x].map(l=>{
+    const per=isRD(l)?roomQty(p,cur,l.catalogId):l.scope==='shared'?need(l):num(l.qtyPerRoom);const v=m[l.id];
+    return `<div class="crow"><div class="namecell" style="min-width:0">${(im=>im?`<a href="${blob(im)}" target="_blank" rel="noopener"><img class="thumb" src="${blob(im)}" alt="" loading="lazy"></a>`:'<span class="thumb"></span>')((isRD(l)&&cItemImg(curCs.filter(c=>cQtyIn(p,cur,c,l.catalogId)>0),l.catalogId))||l.image)}<div style="min-width:0"><div>${esc(l.name)} <b class="num">× ${per}</b> <span class="muted tiny">${esc(l.unit||'')}</span>${num(l.onHand)?` <span class="pill s-have">${num(l.onHand)>=need(l)?'Đồ có sẵn':'Có sẵn '+num(l.onHand)+'/'+need(l)}</span>`:''}</div>
+      ${isRD(l)?cDetail(curCs.filter(c=>cQtyIn(p,cur,c,l.catalogId)>0),l.catalogId):''}${v==='missing'||v==='broken'?`<input class="inp tiny" style="margin-top:4px" id="f-ck-${l.id}" data-ck-note="${l.id}" value="${esc(notes[l.id]||'')}" placeholder="Ghi rõ thiếu/hỏng gì" aria-label="Ghi chú lỗi">`:''}</div></div>
+      <div class="marks" role="group" aria-label="Kết quả kiểm ${esc(l.name)}">${MARKS.map(([k,t])=>`<button class="m-${k}" data-act="mark" data-line="${l.id}" data-v="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div></div>`}).join('')).join('');
+  return `${roNotice()}<div class="tools"><span class="muted tiny">Chọn phòng, đi từng món và đánh dấu. Phòng chỉ được xác nhận sẵn sàng khi mọi món là “Đủ” hoặc “Không áp dụng”.</span></div>
+    <div class="rooms">${chips}</div>
+    <section class="sup"><div class="sup-h"><h2>${esc(cur)}</h2>${curCs.map(c=>`<span class="pill s-waiting">${esc(areaOf(c))}: ${esc(c.name)}</span>`).join(' ')}<span class="muted tiny num">${g.done}/${g.n} món đạt${g.bad?' · '+g.bad+' món lỗi':''}</span>
+      <button class="btn sm" data-act="export-room" title="File Excel phòng này gồm món gì, số lượng bao nhiêu, kèm ảnh và vị trí decor">Tải phiếu phòng (Excel)</button>${S.projQ?'':'<button class="btn sm edit-only" data-act="mark-all-ok">Đánh dấu tất cả “Đủ”</button>'}</div>
+      ${curCs.some(c=>cImgs(c).length)?`<div class="cgal">${curCs.map(c=>cImgs(c).map(id=>`<a href="${blob(id)}" target="_blank" rel="noopener" title="${esc(areaOf(c)+': '+c.name)}"><img src="${blob(id)}" alt="Ảnh mẫu ${esc(c.name)}" loading="lazy"></a>`).join('')).join('')}</div>`:''}
+      ${list||`<div class="crow muted">${S.projQ?'Không có món nào khớp tìm kiếm trong '+esc(cur)+'.':'Không có món nào cần kiểm ở đây.'}</div>`}
+      <div class="signoff">${doc.readyAt?`<span><span class="pill s-done">Sẵn sàng vận hành</span> <span class="tiny muted" data-who="${esc(doc.readyBy||'')}" data-when="${esc(doc.readyAt)}"></span></span>
+        <button class="btn sm edit-only" data-act="unready">Huỷ xác nhận</button>`:
+        `<span class="tiny muted">${all?'Mọi món đã đạt. Xác nhận để báo phòng sẵn sàng vận hành.':'Còn '+(g.n-g.done)+' món chưa đạt.'}</span><button class="btn pri edit-only" data-act="ready" ${all?'':'disabled'}>Xác nhận sẵn sàng vận hành</button>`}</div>
+    </section>`
+}
+
+function viewCatalog(){
+  const q=S.catQ.trim().toLowerCase();const groups=['Tất cả',...GROUPS.filter(g=>g!=='Decor')];if(S.catGroup==='Decor')S.catGroup='Tất cả';const base=S.catalog.filter(c=>(c.scope||'room')!=='decor'&&!isCons(c));
+  const sl=supLabels(S.catalog);if(S.catSup&&!sl[S.catSup])S.catSup='';
+  const items=base.filter(c=>(S.catGroup==='Tất cả'||groupOfCat(c)===S.catGroup)&&(!S.catSup||supKey(c.supplier)===S.catSup)&&(!S.catLinkOnly||['bad','stale'].includes(linkState(c)))&&(!S.catMissing||missingFacts(c)>0)&&(!q||[c.name,c.supplier,c.brand,c.sku,c.spec].join(' ').toLowerCase().includes(q))).sort(gsortCat);
+  const perRoom=base.filter(c=>c.scope!=='shared'&&!isCons(c)).reduce((s,c)=>s+num(c.qty)*num(c.price),0);
+  return `<div class="head"><div><div class="eyebrow">Chuẩn chung cho mọi nhà</div><h1>Danh mục đồ</h1>
+      <p class="sub num">${base.length} món · bộ chuẩn 1 phòng (đồ thiết yếu) ≈ <b>${vnd(perRoom)}</b>. Dự án mới lấy số lượng và giá từ đây. Đồ decor nằm ở phần <a href="#decor">Decor</a>.</p></div>
+    <div class="tools"><button class="btn" data-act="room-template" title="File Excel 1 phòng gồm những món gì, số lượng bao nhiêu, kèm ảnh">Tải phiếu phòng mẫu (Excel)</button><button class="btn pri edit-only" data-act="new-item">+ Thêm món</button></div></div>
+    ${(()=>{const n=S.catalog.filter(reqPending).length;return n?`<div class="notice" style="background:var(--wait-soft);color:var(--wait)"><b>${n} món đang chờ Claude lấy ảnh.</b> Nhắn Claude “lấy ảnh cho Sổ Setup Phòng” để xử lý cả loạt.</div>`:''})()}
+    ${(()=>{const bad=S.catalog.filter(c=>linkState(c)==='bad').length,st=S.catalog.filter(c=>linkState(c)==='stale').length;if(!bad&&!st&&!S.catLinkOnly)return'';
+      return `<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;${bad?'background:var(--bad-soft);color:var(--bad)':''}"><span>${bad?`<b>${bad} link bị báo sai.</b> `:''}${st?`${st} link cần kiểm lại (quá ${STALE_DAYS} ngày hoặc chưa kiểm).`:''}</span>
+        <button class="btn sm" data-act="cat-link-only">${S.catLinkOnly?'Xem tất cả món':'Chỉ xem các món này'}</button></div>`})()}
+    <div class="tools"><input class="inp" id="cat-q" type="search" placeholder="Tìm tên, nơi đặt, thương hiệu…" value="${esc(S.catQ)}" style="max-width:300px" aria-label="Tìm trong danh mục">
+      <select class="inp" id="cat-sup" style="width:auto;max-width:240px" aria-label="Lọc theo nơi đặt"><option value="">Tất cả nơi đặt</option>${Object.keys(sl).sort((a,b)=>sl[a].localeCompare(sl[b],'vi')).map(k=>`<option value="${esc(k)}" ${S.catSup===k?'selected':''}>${esc(sl[k])} (${S.catalog.filter(c=>supKey(c.supplier)===k).length})</option>`).join('')}</select>
+      <button class="chip" data-act="cat-missing" aria-pressed="${S.catMissing}">Thiếu thông tin mua (${base.filter(c=>missingFacts(c)>0).length})</button>
+      <div class="seg" role="group" aria-label="Kiểu hiển thị" style="margin-left:auto"><button data-act="cat-view" data-v="list" aria-pressed="${S.catView==='list'}">Danh sách</button><button data-act="cat-view" data-v="grid" aria-pressed="${S.catView==='grid'}">Thẻ ảnh</button></div>
+      <div class="chips" style="flex-basis:100%">${groups.map(g=>`<button class="chip" data-act="cat-group" data-v="${esc(g)}" aria-pressed="${S.catGroup===g}">${esc(g)}</button>`).join('')}</div></div>
+    ${!S.loaded.catalog?'<div class="empty">Đang tải danh mục…</div>':items.length&&S.catView==='list'?catList(items):items.length?`<div class="cgrid">${items.map(c=>`<button class="ccard" data-act="edit-item" data-id="${c.id}">
+      <div class="ph">${c.image?`<img src="${blob(c.image)}" alt="${esc(c.name)}" loading="lazy">`:'Chưa có ảnh'}</div>
+      <div class="bd"><span class="tiny muted">${esc(groupOfCat(c))}</span><span class="nm">${esc(c.name)}</span>${reqBadge(c)||linkBadge(c)?`<span>${reqBadge(c)}${linkBadge(c)}</span>`:''}
+      <span class="num"><span class="pr">${num(c.price)?vnd(c.price):'Chưa có giá'}</span> <span class="tiny muted">× ${num(c.qty)} ${esc(c.unit||'')}${perTxt(c)}</span></span>
+      <span class="tiny muted">${esc([firstLine(c.supplier),c.brand].filter(Boolean).join(' · ')||'Chưa ghi nơi đặt')}</span>${factChips(c)}</div></button>`).join('')}</div>`:
+      '<div class="empty"><b>Không có món nào khớp</b><span>Thử từ khoá khác hoặc chọn “Tất cả”.</span></div>'}`
+}
+
+function catList(items){const byG={};items.forEach(c=>(byG[groupOfCat(c)]=byG[groupOfCat(c)]||[]).push(c));
+  const rows=GROUPS.filter(g=>byG[g]).map(g=>{const gl=byG[g];const sum=gl.reduce((s,c)=>s+num(c.qty)*num(c.price),0);
+    return `<tr class="grp"><td colspan="4">${esc(g)} <span class="muted">· ${gl.length} món</span></td><td class="r num">${vnd(sum)}</td><td colspan="3"></td></tr>`+
+    gl.map(c=>`<tr class="crow-link" data-act="edit-item" data-id="${c.id}" tabindex="0">
+      <td><div class="namecell">${c.image?`<img class="thumb" src="${blob(c.image)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<div><div><b>${esc(c.name)}</b> ${reqBadge(c)}${linkBadge(c)}</div>${factChips(c)}${c.variant?`<div class="spec">Phân loại: ${esc(c.variant)}</div>`:''}${c.spec?`<div class="spec">${esc(c.spec)}</div>`:''}
+        ${!c.image&&!reqPending(c)?`<button class="btn sm edit-only" style="margin-top:4px" data-act="req-img" data-id="${c.id}">Nhờ Claude lấy ảnh</button>`:''}</div></div></td>
+      <td class="r num">${num(c.qty)}</td><td>${esc(c.unit||'')}${c.scope==='shared'?` <span class="tiny muted">${perTxt(c)}</span>`:''}</td>
+      <td class="r num">${num(c.price)?vnd(c.price):'<span class="muted">Chưa có</span>'}</td>
+      <td class="r num">${num(c.price)?vnd(num(c.qty)*num(c.price)):''}</td>
+      <td class="wrapcell">${c.link?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.supplier||'Link đặt hàng')}</a>`:esc(c.supplier||'')}${c.link2?`<br><a class="tiny" href="${esc(c.link2)}" target="_blank" rel="noopener">Link dự phòng ↗</a>`:''}${c.linkCheckedAt?`<div class="tiny muted">Kiểm link ${dm(c.linkCheckedAt)}</div>`:''}</td>
+      <td class="wrapcell">${esc([c.brand,c.sku].filter(Boolean).join(' · '))}</td>
+      <td class="wrapcell muted">${esc(c.note||'')}</td></tr>`).join('')}).join('');
+  return `<div class="tbl-wrap"><table class="clist" style="min-width:1000px"><thead><tr><th>Món đồ</th><th class="r">SL</th><th>Đơn vị</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th><th>Nơi đặt</th><th>Thương hiệu · Mã SP</th><th>Ghi chú</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="tiny muted">Bấm vào một dòng để xem đầy đủ hoặc sửa. SL là số lượng mỗi phòng; Công cụ vệ sinh là số lượng mỗi nhân viên dọn dẹp; Đầu tư chung là số lượng cho cả nhà.</p>`}
+
+/* ---------- names of who updated ---------- */
+async function resolveNames(){const els=[...document.querySelectorAll('[data-who]')];if(!els.length)return;
+  const ids=[...new Set(els.map(e=>e.dataset.who).filter(Boolean))];let ps={};
+  if(S.user&&ids.length)try{ps=await S.user.profiles(ids)}catch(e){}
+  els.forEach(e=>{const p=ps[e.dataset.who];const nm=p&&p.isMe?'bạn':(p&&p.name)||'một thành viên';const w=e.dataset.when?new Date(e.dataset.when):null;
+    e.textContent=`Cập nhật bởi ${nm}${w&&!isNaN(w)?' · '+w.toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}`})}
+
+/* ---------- writes ---------- */
+const stamp=()=>({updatedBy:S.uid||'',updatedAt:new Date().toISOString()});
+async function updLine(pid,lid,patch){try{await S.db.doc(`projects/${pid}/lines/${lid}`).update({...patch,...stamp()})}catch(e){fail(e)}}
+async function setCheck(pid,room,patch){const ref=S.db.doc(`projects/${pid}/checks/${rk(room)}`);const ex=(S.checks[pid]||{})[rk(room)];
+  // show the tap right away; the live snapshot then confirms (or corrects) it
+  const loc=S.checks[pid]=S.checks[pid]||{};const d=loc[rk(room)]={...(ex||{room,marks:{},notes:{}})};
+  Object.entries(patch).forEach(([k,v])=>{d[k]=(k==='marks'||k==='notes')?{...(d[k]||{}),...v}:v});render();
+  try{if(ex)await ref.update({...patch,room,...stamp()});else await ref.set({room,marks:{},notes:{},...patch,...stamp()})}
+  catch(e){if(ex)loc[rk(room)]=ex;else delete loc[rk(room)];render();fail(e)}}
+function lineFromCat(c,p,order){return{catalogId:c.id,name:c.name,group:c.group||'Khác',scope:c.scope||'room',unit:c.unit||'cái',price:num(c.price),
+  supplier:c.supplier||'',link:c.link||'',image:c.image||'',spec:c.spec||'',sku:c.sku||'',brand:c.brand||'',qtyPerRoom:num(c.qty),roomsCount:(p.rooms||[]).length,staffCount:projStaff(p),spare:0,
+  ordered:0,received:0,orderRef:'',note:'',order:num(c.order)||order,...stamp()}}
+
+/* ---------- events ---------- */
+document.addEventListener('change',async e=>{const t=e.target;const r=route();
+  if(t.dataset.line&&t.dataset.field){const f=t.dataset.field;const v=['orderRef','note'].includes(f)?t.value.trim():num(t.value);
+    const l=(S.lines[r.pid]||[]).find(x=>x.id===t.dataset.line);if(!l||l[f]===v)return;await updLine(r.pid,l.id,{[f]:v});}
+  else if(t.dataset.ckNote){await setCheck(r.pid,S.room,{notes:{[t.dataset.ckNote]:t.value.trim()}})}
+  else if(t.dataset.projField){try{await S.db.doc('projects/'+r.pid).update({[t.dataset.projField]:t.value,...stamp()});toast('Đã cập nhật giai đoạn')}catch(err){fail(err)}}
+  else if(t.id==='rd-add-set'&&t.value){const p=S.projects.find(x=>x.id===r.pid);if(!p)return;const d=rdOf(p,S.droom);await setRoomDecor(p,{[rk(S.droom)]:{...d,sets:[...(d.sets||[]),t.value],items:{...(d.items||{})}}})}
+  else if(t.id==='rd-add-item'&&t.value){const p=S.projects.find(x=>x.id===r.pid);if(!p)return;const d=rdOf(p,S.droom);await setRoomDecor(p,{[rk(S.droom)]:{...d,sets:[...(d.sets||[])],items:{...(d.items||{}),[t.value]:1}}})}
+  else if(t.dataset.rdQty){const p=S.projects.find(x=>x.id===r.pid);if(!p)return;const d=rdOf(p,S.droom);const v=Math.max(0,num(t.value));if(num((d.items||{})[t.dataset.rdQty])===v)return;
+    const items={...(d.items||{}),[t.dataset.rdQty]:v};if(!v)delete items[t.dataset.rdQty];await setRoomDecor(p,{[rk(S.droom)]:{...d,sets:[...(d.sets||[])],items}})}
+  else if(t.id==='q-rooms'){S.quick.rooms=Math.min(60,Math.max(1,Math.round(num(t.value))||1));S.quick.qty={};saveQuick();render()}
+  else if(t.id==='q-staff'){S.quick.staff=Math.min(50,Math.max(1,Math.round(num(t.value))||1));Object.keys(S.quick.qty).forEach(id=>{const c=S.catalog.find(x=>x.id===id);if(c&&c.scope==='shared'&&isStaffG(c.group))delete S.quick.qty[id]});saveQuick();render()}
+  else if(t.id==='q-to'){S.quick.to=t.value;saveQuick()}
+  else if(t.id==='co-proj'){const pp=S.projects.find(x=>x.id===t.value);S.co.pid=t.value;if(pp){S.co.rooms=(pp.rooms||[]).length||1;S.co.to=[pp.name,pp.address].filter(Boolean).join(' – ')}S.co.qty={};saveCo();t.blur();render()}
+  else if(t.id==='co-rooms'){S.co.rooms=Math.min(200,Math.max(1,Math.round(num(t.value))||1));S.co.pid='';S.co.qty={};saveCo();render()}
+  else if(t.id==='co-months'){S.co.months=Math.min(12,Math.max(0.25,num(t.value)||1));S.co.qty={};saveCo();render()}
+  else if(t.id==='co-to'){S.co.to=t.value;saveCo()}
+  else if(t.dataset.coQty){S.co.qty[t.dataset.coQty]=Math.max(0,num(t.value));saveCo();render()}
+  else if(t.dataset.coStock){S.co.stock[t.dataset.coStock]=Math.max(0,num(t.value));saveCo();render()}
+  else if(t.dataset.qQty){S.quick.qty[t.dataset.qQty]=Math.max(0,num(t.value));saveQuick();render()}
+  else if(t.id==='q-add'&&t.value){const Q=S.quick;Q.add.push(t.value);Q.drop=Q.drop.filter(x=>x!==t.value);saveQuick();t.blur();render()}
+  else if(t.id==='buy-sup'||t.id==='cat-sup'){S[t.id==='buy-sup'?'buySup':'catSup']=t.value;t.blur();render()}
+  else if(t.id==='add-line'&&t.value){const c=S.catalog.find(x=>x.id===t.value);const p=S.projects.find(x=>x.id===r.pid);if(!c||!p)return;
+    try{await S.db.doc(`projects/${p.id}/lines/${c.id}`).set(lineFromCat(c,p,999));toast('Đã thêm '+c.name)}catch(err){fail(err)}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.crow-link'))e.target.click();if(e.key==='Enter'&&e.target.matches('.cell-inp,.meta .inp,[data-ck-note],#proj-q,#cat-q,#dec-q,#q-rooms,#q-staff,#q-to'))e.target.blur()});
+document.addEventListener('input',e=>{const id=e.target.id;const QK={'cat-q':'catQ','proj-q':'projQ','dec-q':'decQ'};if(!QK[id])return;
+  S[QK[id]]=e.target.value;clearTimeout(S.qT);
+  // touch screens: iOS closes the keyboard on refocus, so filter when the field is left (Tìm/Enter key or tapping elsewhere)
+  if(matchMedia('(pointer:coarse)').matches){if(!e.target.value){e.target.blur();render()}return}
+  S.qT=setTimeout(()=>{const pos=e.target.selectionStart;e.target.blur();render();const n=$('#'+id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(err){}}},250)});
+
+document.addEventListener('click',async e=>{if(e.target.closest('a[href]'))return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const r=route();
+  if(!S.canWrite&&['mark','mark-all-ok','ready','unready'].includes(a))return toast('Chế độ chỉ xem: đăng nhập đúng tài khoản rồi tải lại trang để đánh dấu');
+  const p=S.projects.find(x=>x.id===r.pid);const line=id=>(S.lines[r.pid]||[]).find(x=>x.id===id);
+  if(a==='new-proj')return openProjDialog();
+  if(a==='edit-proj')return openProjDialog(p);
+  if(a==='new-item')return openItemDialog();
+  if(a==='new-cons')return openItemDialog(null,{group:CONS,scope:'cons',unit:'',useUnit:'cái',qty:0,perMonth:0,packSize:1});
+  if(a==='co-reset'){S.co.qty={};S.co.stock={};saveCo();return render()}
+  if(a==='co-auto'){delete S.co.qty[b.dataset.id];saveCo();return render()}
+  if(a==='co-export'){const g=b.dataset.g;const pts=coParts(g);return saveOrders(pts,coTo(),`Do-tieu-hao${g==='*'?'':'-'+rk(pts[0]?pts[0].label:'').slice(2)}`,'Đã lưu phiếu kèm ảnh, gửi file qua Zalo cho nơi đặt')}
+  if(a==='co-copy'){const pt=coParts(b.dataset.g)[0];if(!pt||!pt.items.length)return toast('Nhóm này không có món nào');const txt=orderText(pt.items,pt.label,coTo());
+    try{await navigator.clipboard.writeText(txt);toast('Đã sao chép '+pt.items.length+' món, dán vào Zalo/Shopee để đặt')}catch(err){openText('Danh sách đặt hàng',txt)}return}
+  if(a==='co-done'){const xs=coRows().filter(x=>x.qty>0&&(b.dataset.g==='*'||supKey(x.c.supplier)===b.dataset.g));if(!xs.length)return toast('Không có món nào đang đặt');
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Bấm lần nữa: ghi nhận '+xs.length+' món đã đặt';return}
+    b.disabled=true;const at=new Date().toISOString();
+    try{for(const x of xs){await S.db.doc('catalog/'+x.c.id).update({lastOrder:{at,qty:x.qty,unit:x.c.unit||'',to:coTo(),by:S.uid||''}});delete S.co.qty[x.c.id];delete S.co.stock[x.c.id]}
+      saveCo();toast('Đã ghi nhận '+xs.length+' món đã đặt hôm nay')}catch(err){fail(err);b.disabled=false}return}
+  if(a==='room-template')return exportRoomTemplate();
+  if(a==='export-room')return p&&exportRoom(p,S.room);
+  if(a==='export-proj-room')return p&&exportProjRoomTemplate(p);
+  if(a==='edit-item')return openItemDialog(S.catalog.find(x=>x.id===b.dataset.id));
+  if(a==='cat-group'){S.catGroup=b.dataset.v;return render()}
+  if(a==='req-img'){const c=S.catalog.find(x=>x.id===b.dataset.id);if(!c)return;
+    if(!/^https?:\/\//.test(c.link||'')){toast('Món này chưa có link. Dán link vào form rồi bấm “Nhờ Claude lấy ảnh từ link”');return openItemDialog(c)}
+    if(blockedLink(c.link)){openItemDialog(c);$('#if-up').textContent=BLOCKED_MSG;return}
+    try{await requestImage(c.id,c.link,c.spec);toast('Đã thêm vào hàng chờ lấy ảnh')}catch(err){fail(err)}return}
+  if(a==='link-ok'){try{await markLinkOk(b.dataset.id)}catch(err){fail(err)}return}
+  if(a==='link-bad')return openLinkIssue(b.dataset.id);
+  if(a==='cat-missing'){S.catMissing=!S.catMissing;return render()}
+  if(a==='cat-link-only'){S.catLinkOnly=!S.catLinkOnly;return render()}
+  if(a==='cat-view'){S.catView=b.dataset.v;try{localStorage.setItem('catView',S.catView)}catch(err){}return render()}
+  if(a==='buy-filter'){S.buyFilter=b.dataset.v;return render()}
+  if(a==='buy-group'){S.buyGroupBy=b.dataset.v;return render()}
+  if(a==='pick-room'){S.room=b.dataset.v;return render()}
+  if(a==='clear-q'){S.projQ='';return render()}
+  if(a==='mark-ordered'){const l=line(b.dataset.line);return updLine(r.pid,l.id,{ordered:buyQty(l)})}
+  if(a==='mark-received'){const l=line(b.dataset.line);return updLine(r.pid,l.id,{received:buyQty(l),ordered:Math.max(buyQty(l),num(l.ordered))})}
+  if(a==='del-line'){if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Bấm lần nữa để bỏ';b.classList.remove('ghost');setTimeout(()=>{if(b.isConnected){b.dataset.confirm='';b.textContent='Bỏ';b.classList.add('ghost')}},3000);return}
+    try{await S.db.doc(`projects/${r.pid}/lines/${b.dataset.line}`).delete();toast('Đã bỏ món khỏi dự án')}catch(err){fail(err)}return}
+  if(a==='mark'){const cur=((S.checks[r.pid]||{})[rk(S.room)]||{}).marks||{};const v=cur[b.dataset.line]===b.dataset.v?null:b.dataset.v;
+    const patch={marks:{[b.dataset.line]:v}};if(((S.checks[r.pid]||{})[rk(S.room)]||{}).readyAt&&v!=='ok'&&v!=='na'){patch.readyAt=null;patch.readyBy=null}
+    return setCheck(r.pid,S.room,patch)}
+  if(a==='mark-all-ok'){const pp=S.projects.find(x=>x.id===r.pid);const lines=projLines(r.pid).filter(l=>need(l)>0&&(S.room==='Khu chung'?l.scope==='shared':l.scope!=='shared'&&(!isRD(l)||roomQty(pp,S.room,l.catalogId)>0)));
+    const cur=((S.checks[r.pid]||{})[rk(S.room)]||{}).marks||{};const marks={};lines.forEach(l=>{if(!cur[l.id]||cur[l.id]==='ok')marks[l.id]='ok'});
+    return setCheck(r.pid,S.room,{marks})}
+  if(a==='ready'){await setCheck(r.pid,S.room,{readyAt:new Date().toISOString(),readyBy:S.uid||''});return toast(S.room+' đã sẵn sàng vận hành')}
+  if(a==='unready')return setCheck(r.pid,S.room,{readyAt:null,readyBy:null});
+  if(a==='export-order')return exportOrder(p,b.dataset.g);
+  if(a==='mark-group-ordered'){const{ls,label}=orderLines(p,b.dataset.g);if(!ls.length)return toast('Nhóm này không còn món cần đặt');
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=`Bấm lần nữa: đánh dấu ${ls.length} món đã đặt`;setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Đã gửi đơn → đánh dấu đã đặt'}},4000);return}
+    b.disabled=true;const ref=`Đơn ${label} ${new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}`;
+    for(const l of ls)await updLine(r.pid,l.id,{ordered:buyQty(l),...(l.orderRef?{}:{orderRef:ref})});return toast(`Đã đánh dấu ${ls.length} món đã đặt`)}
+  if(a==='mark-group-received'){const ls=projLines(r.pid).filter(l=>waitingIn(l)&&matchQ(l)&&buyKey(l)===b.dataset.g);if(!ls.length)return toast('Nhóm này không còn món chờ về');
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=`Bấm lần nữa: ghi ${ls.length} món đã về đủ số đã đặt`;setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent=`Hàng đã đặt về đủ (${ls.length} món)`}},4000);return}
+    b.disabled=true;const d=new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+    for(const l of ls)await updLine(r.pid,l.id,{received:num(l.ordered)});
+    return toast(`Đã ghi ${ls.length} món về đủ ngày ${d}. Món nào thiếu/hỏng: sửa ô Đã về + ghi chú`)}
+  if(a==='copy-order'){const{ls,label}=orderLines(p,b.dataset.g);
+    const txt=orderText(ls.map(lineItem),label,p.name+(p.address?' – '+p.address:''));
+    if(!ls.length)return toast('Nhóm này không còn món cần đặt');
+    try{await navigator.clipboard.writeText(txt);toast('Đã sao chép '+ls.length+' món, dán vào Zalo/Shopee để đặt')}catch(err){openText('Danh sách đặt hàng',txt)}return}
+  if(a==='spec-order')return exportSpecOrder(p,b.dataset.v);
+  if(a==='export')return exportBudget(p,b.dataset.v==='cons');
+  if(a==='sync-cat')return openSync(p);
+  if(a==='q-scope'){const Q=S.quick;Q.scopes=Q.scopes.includes(b.dataset.v)?Q.scopes.filter(x=>x!==b.dataset.v):[...Q.scopes,b.dataset.v];saveQuick();return render()}
+  if(a==='q-drop'){const Q=S.quick,id=b.dataset.id;if(Q.add.includes(id))Q.add=Q.add.filter(x=>x!==id);else Q.drop.push(id);delete Q.qty[id];saveQuick();return render()}
+  if(a==='q-undrop'){S.quick.drop=[];saveQuick();return render()}
+  if(a==='q-reset'){S.quick={...QDEF(),to:S.quick.to};saveQuick();return render()}
+  if(a==='q-export'){const g=b.dataset.g;return saveOrders(quickParts(g),quickTo(),`Dat-le-${S.quick.rooms}phong${g==='*'?'':'-'+rk(quickParts(g)[0].label).slice(2)}`,'Đã lưu phiếu kèm ảnh, gửi file qua Zalo cho nơi đặt')}
+  if(a==='q-copy'){const pt=quickParts(b.dataset.g)[0];if(!pt||!pt.items.length)return toast('Nhóm này không có món nào');const txt=orderText(pt.items,pt.label,quickTo());
+    try{await navigator.clipboard.writeText(txt);toast('Đã sao chép '+pt.items.length+' món, dán vào Zalo/Shopee để đặt')}catch(err){openText('Danh sách đặt hàng',txt)}return}
+  if(a==='rd-room'){S.droom=b.dataset.v;return render()}
+  if(a==='rd-start'){const rd={};if(b.dataset.v==='copy'){const std=projLines(p.id).filter(l=>l.scope==='decor'&&need(l)>0);const items={};std.forEach(l=>{if(num(l.qtyPerRoom)>0)items[l.id]=num(l.qtyPerRoom)});(p.rooms||[]).forEach(x=>rd[rk(x)]={sets:[],items:{...items}})}
+    b.disabled=true;if(await setRoomDecor(p,rd,{decorByRoom:true}))toast(b.dataset.v==='copy'?'Đã chuyển sang decor theo phòng, mọi phòng đang dùng decor chung cũ':'Đã chuyển sang decor theo phòng');return}
+  if(a==='rd-rm-set'){const d=rdOf(p,S.droom);const off={...(d.off||{})};delete off[b.dataset.id];return setRoomDecor(p,{[rk(S.droom)]:{...d,sets:(d.sets||[]).filter(x=>x!==b.dataset.id),items:{...(d.items||{})},off}})}
+  if(a==='rd-off'){const d=rdOf(p,S.droom);const kid=b.dataset.set,cid=b.dataset.id;const off={...(d.off||{})};const cur=off[kid]||[];
+    off[kid]=cur.includes(cid)?cur.filter(x=>x!==cid):[...cur,cid];if(!off[kid].length)delete off[kid];
+    return setRoomDecor(p,{[rk(S.droom)]:{...d,sets:[...(d.sets||[])],items:{...(d.items||{})},off}})}
+  if(a==='rd-rm-item'){const d=rdOf(p,S.droom);const items={...(d.items||{})};delete items[b.dataset.id];return setRoomDecor(p,{[rk(S.droom)]:{...d,sets:[...(d.sets||[])],items}})}
+  if(a==='rd-clear'){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Bấm lần nữa để xoá';return}return setRoomDecor(p,{[rk(S.droom)]:{sets:[],items:{},off:{}}})}
+  if(a==='rd-copy')return openCopyDecor(p,S.droom);
+  if(a==='rd-bulk')return openBulkDecor(p);
+  if(a==='new-decor')return openItemDialog(null,{scope:'decor',group:'Khác',qty:1});
+  if(a==='new-concept')return openConceptDialog();
+  if(a==='edit-concept')return openConceptDialog(S.concepts.find(x=>x.id===b.dataset.id));
+  if(a==='close')return $('#dlg').close();
+});
+
+/* ---------- dialogs ---------- */
+function dlg(html){const d=$('#dlg');d.innerHTML=html;d.showModal()}
+function openText(title,txt){dlg(`<div class="dlg"><div class="dlg-h"><h2>${esc(title)}</h2><button class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b"><textarea class="inp full" id="txt-out" rows="12" readonly>${esc(txt)}</textarea><p class="full tiny muted">Bôi đen toàn bộ và sao chép.</p></div></div>`);setTimeout(()=>{const t=$('#txt-out');t.focus();t.select()},50)}
+
+function openProjDialog(p){const isNew=!p;p=p||{name:'',address:'',roomType:'Studio',rooms:[],target:'',stage:'plan'};
+  const scopes=[['room','Đồ thiết yếu trong phòng'],['shared','Công cụ vệ sinh + đầu tư chung cho cả nhà']];
+  dlg(`<form class="dlg" id="proj-form"><div class="dlg-h"><h2>${isNew?'Tạo dự án setup':'Sửa thông tin dự án'}</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b">
+    <div class="field full"><label for="pf-name">Tên nhà / dự án</label><input class="inp" id="pf-name" required value="${esc(p.name)}" placeholder="VD: 61 Lạc Trung"></div>
+    <div class="field full"><label for="pf-addr">Địa chỉ</label><input class="inp" id="pf-addr" value="${esc(p.address||'')}"></div>
+    <div class="field"><label for="pf-type">Loại căn</label><input class="inp" id="pf-type" value="${esc(p.roomType||'')}" placeholder="Studio, 1PN…"></div>
+    <div class="field"><label for="pf-target">Ngày vận hành dự kiến</label><input class="inp" id="pf-target" type="date" value="${esc(p.target||'')}"></div>
+    <div class="field"><label for="pf-staff">Số nhân viên dọn dẹp</label><input class="inp" id="pf-staff" type="number" min="1" max="50" inputmode="numeric" value="${p.staff!=null&&p.staff!==''?num(p.staff):''}" placeholder="VD: 2"><span class="tiny muted">Công cụ vệ sinh = SL mỗi người × số nhân viên dọn dẹp. Để trống tính 1 người.</span></div>
+    <div class="field full"><label for="pf-rooms">Danh sách phòng</label><textarea class="inp" id="pf-rooms" rows="2" placeholder="VD: 201-204, 301, 302  hoặc chỉ nhập số phòng: 9">${esc((p.rooms||[]).join(', '))}</textarea>
+      <span class="tiny muted" id="pf-rooms-hint"></span>
+      <div class="tools" style="margin-top:6px;align-items:flex-end;gap:6px"><span class="tiny muted" style="flex-basis:100%">Hoặc tạo theo tầng (VD: tầng 1 đến 5, mỗi tầng 4 phòng → 101–104, 201–204… 501–504):</span>
+        <div class="field" style="width:82px"><label for="pf-f1">Từ tầng</label><input class="inp" id="pf-f1" type="number" min="1" max="99" inputmode="numeric" placeholder="1"></div>
+        <div class="field" style="width:82px"><label for="pf-f2">Đến tầng</label><input class="inp" id="pf-f2" type="number" min="1" max="99" inputmode="numeric" placeholder="5"></div>
+        <div class="field" style="width:104px"><label for="pf-fn">Phòng / tầng</label><input class="inp" id="pf-fn" type="number" min="1" max="99" inputmode="numeric" placeholder="4"></div>
+        <button type="button" class="btn sm" id="pf-gen">Tạo danh sách phòng</button></div></div>
+    ${isNew?`<div class="field full"><label>Lấy từ danh mục</label><div class="checklist">${scopes.map(([k,t])=>{const n=S.catalog.filter(c=>(c.scope||'room')===k&&num(c.qty)>0).length;
+      return `<label><input type="checkbox" name="scope" value="${k}" checked> ${t} <span class="muted">(${n} món)</span></label>`}).join('')}</div>
+      <span class="tiny muted">Món có số lượng 0 trong danh mục sẽ không tự thêm, thêm tay sau ở tab Dự toán.</span></div>
+    <div class="field full"><label for="pf-decor">Decor (lấy từ phần Decor, tính theo từng phòng)</label><select class="inp" id="pf-decor"><option value="">Chưa chọn, ghép decor từng phòng sau</option>${S.concepts.slice().sort((a,b)=>areaOf(a).localeCompare(areaOf(b),'vi')||String(a.name).localeCompare(String(b.name),'vi')).map(c=>`<option value="${esc(c.id)}">Mọi phòng dùng concept: ${esc(areaOf(c))} · ${esc(c.name)} (${vnd(cPerRoom(c))}/phòng)</option>`).join('')}</select>
+      <span class="tiny muted">Sau khi tạo, vào tab Decor phòng để thêm concept, đồ decor lẻ cho từng phòng và nhân bản sang phòng khác.</span></div>`:
+      `<p class="full tiny muted">Đổi danh sách phòng sẽ cập nhật “Số phòng” cho các món đang áp dụng cho tất cả phòng. Đổi số nhân viên dọn dẹp sẽ cập nhật các món Công cụ vệ sinh đang theo số cũ.</p>`}
+  </div>
+  <div class="dlg-f">${isNew?'':`<button type="button" class="btn ghost" id="pf-del">Xoá dự án</button><span class="sp"></span>`}<button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri" id="pf-save">${isNew?'Tạo dự án':'Lưu'}</button></div></form>`);
+  const hint=()=>{const r=parseRooms($('#pf-rooms').value);$('#pf-rooms-hint').textContent=r.length?`${r.length} phòng: ${r.slice(0,12).join(', ')}${r.length>12?'…':''}`:'Chưa có phòng nào'};
+  $('#pf-rooms').addEventListener('input',hint);hint();
+  // floor-based numbering: floor number first, then the room number on that floor (101, 102 … 201, 202 …)
+  $('#pf-gen').onclick=()=>{const a=Math.round(num($('#pf-f1').value)),b=Math.round(num($('#pf-f2').value))||a,n=Math.round(num($('#pf-fn').value));
+    if(!a||!n||b<a||b-a>60||n>99)return toast('Nhập tầng bắt đầu, tầng kết thúc và số phòng mỗi tầng (tối đa 99)');
+    const out=[];for(let f=a;f<=b;f++)for(let i=1;i<=n;i++)out.push(String(f)+String(i).padStart(2,'0'));
+    $('#pf-rooms').value=out.join(', ');hint();toast('Đã tạo '+out.length+' phòng. Tầng nào ít phòng hơn thì xoá bớt trong ô danh sách')};
+  ['#pf-f1','#pf-f2','#pf-fn'].forEach(x=>{$(x).onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('#pf-gen').click()}}});
+  if(!isNew)$('#pf-del').onclick=async ev=>{const b=ev.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Bấm lần nữa để xoá vĩnh viễn';b.classList.remove('ghost');return}
+    b.disabled=true;try{for(const l of S.lines[p.id]||[])await S.db.doc(`projects/${p.id}/lines/${l.id}`).delete();
+      for(const k of Object.keys(S.checks[p.id]||{}))await S.db.doc(`projects/${p.id}/checks/${k}`).delete();
+      await S.db.doc('projects/'+p.id).delete();$('#dlg').close();location.hash='du-an';toast('Đã xoá dự án')}catch(err){fail(err);b.disabled=false}};
+  $('#proj-form').onsubmit=async ev=>{ev.preventDefault();const btn=$('#pf-save');btn.disabled=true;
+    const rooms=parseRooms($('#pf-rooms').value);
+    const data={name:$('#pf-name').value.trim(),address:$('#pf-addr').value.trim(),roomType:$('#pf-type').value.trim(),target:$('#pf-target').value,rooms,staff:$('#pf-staff').value.trim()===''?null:Math.max(1,Math.round(num($('#pf-staff').value))),...stamp()};
+    try{if(isNew){const id=nid('p');const dc=$('#pf-decor').value;const rd={};if(dc)rooms.forEach(x=>rd[rk(x)]={sets:[dc],items:{}});
+        const proj={id,...data,stage:'plan',decorByRoom:true,roomDecor:rd,createdAt:new Date().toISOString(),createdBy:S.uid||''};
+        await S.db.doc('projects/'+id).set(proj);
+        const sc=[...document.querySelectorAll('input[name=scope]:checked')].map(x=>x.value);
+        const cs=S.catalog.filter(c=>sc.includes(c.scope||'room')&&num(c.qty)>0&&!isCons(c));let i=0;
+        for(const c of cs){i++;btn.textContent=`Đang tạo… ${i}/${cs.length}`;await S.db.doc(`projects/${id}/lines/${c.id}`).set(lineFromCat(c,proj,i))}
+        const nd=dc?await ensureRoomDecorLines(id,proj):0;
+        $('#dlg').close();location.hash='p-'+id;toast('Đã tạo dự án với '+(cs.length+nd)+' món'+(dc?'':'. Ghép decor ở tab Decor phòng'))}
+      else{const old=(p.rooms||[]).length,oldSt=projStaff(p),newSt=projStaff(data);await S.db.doc('projects/'+p.id).update(data);
+        if(old!==rooms.length)for(const l of S.lines[p.id]||[])if(l.scope!=='shared'&&num(l.roomsCount)===old)await updLine(p.id,l.id,{roomsCount:rooms.length});
+        if(oldSt!==newSt)for(const l of S.lines[p.id]||[])if(isStaff(l)&&staffOf(l)===oldSt)await updLine(p.id,l.id,{staffCount:newSt});
+        $('#dlg').close();toast('Đã lưu')}}catch(err){fail(err);btn.disabled=false;btn.textContent=isNew?'Tạo dự án':'Lưu'}};
+}
+
+function openItemDialog(c,preset){const isNew=!c;c=c||{name:'',group:'Phòng ngủ',scope:'room',unit:'cái',qty:1,price:0,spec:'',brand:'',sku:'',supplier:'',link:'',note:'',image:'',...(preset||{})};
+  const grpVal=groupOfCat(c);let img=c.image||'';const cons=isCons(c);
+  const canImg=!!S.assets;
+  dlg(`<form class="dlg" id="item-form"><div class="dlg-h"><h2>${isNew?(cons?'Thêm đồ tiêu hao':'Thêm món vào danh mục'):esc(c.name)}</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b dlg-scroll"><fieldset class="dlg-grid" ${S.canWrite?'':'disabled'}>
+    <div class="full imgpick" id="if-drop"><span id="if-img">${img?`<img src="${blob(img)}" alt="">`:'<span class="noimg">Chưa có ảnh</span>'}</span>
+      <div class="field" style="gap:6px"><span class="tiny muted" style="font-weight:600">Ảnh sản phẩm</span>
+        ${canImg?`<div class="tools"><label class="btn sm" for="if-file">Chọn ảnh từ máy</label><input type="file" id="if-file" accept="image/*" hidden></div>
+        <span class="tiny muted">Hoặc copy ảnh trên web rồi dán vào đây (Ctrl+V / ⌘V), hay kéo thả ảnh vào khung này.</span>`:`<span class="tiny muted">Bạn chưa có quyền tải ảnh lên, hãy nhờ Claude lấy ảnh từ link.</span>`}
+        ${isNew?'<span class="tiny muted">Lưu món trước, sau đó có thể nhờ Claude lấy ảnh từ link.</span>':`<div class="tools"><button type="button" class="btn sm" id="if-req">${reqPending(c)?'Huỷ yêu cầu lấy ảnh':'Nhờ Claude lấy ảnh từ link'}</button></div>`}
+        <span class="tiny" id="if-up">${reqText(c)}</span></div></div>
+    <div class="field full"><label for="if-name">Tên món</label><input class="inp" id="if-name" required value="${esc(c.name)}"></div>
+    ${cons?`<input type="hidden" id="if-group" value="${CONS}"><input type="hidden" id="if-qty" value="0">
+    <div class="field"><label for="if-uunit">Đơn vị dùng</label><input class="inp" id="if-uunit" value="${esc(c.useUnit||'cái')}" placeholder="cuộn, cái, chai, gói…"></div>
+    <div class="field"><label for="if-per">Định mức 1 phòng / 1 tháng</label><input class="inp" id="if-per" inputmode="decimal" value="${num(c.perMonth)}"><span class="tiny muted">Tính theo đơn vị dùng, VD: 8 cuộn</span></div>
+    <div class="field"><label for="if-unit">Đơn vị mua</label><input class="inp" id="if-unit" value="${esc(c.unit||'')}" placeholder="thùng, bịch, hộp… (mua lẻ thì giống đơn vị dùng)"></div>
+    <div class="field"><label for="if-pack">1 đơn vị mua có bao nhiêu đơn vị dùng</label><input class="inp" id="if-pack" inputmode="decimal" value="${num(c.packSize)||1}"><span class="tiny muted">VD: 1 thùng = 10 cuộn → nhập 10</span></div>
+    <div class="field"><label for="if-price">Giá 1 đơn vị mua (₫)</label><input class="inp" id="if-price" inputmode="numeric" value="${num(c.price).toLocaleString('vi-VN')}"></div>
+    <div class="field"><span class="tiny muted" id="if-unitprice" style="margin-top:24px"></span></div>`:`
+    <div class="field"><label for="if-group">Khu vực</label><select class="inp" id="if-group">${GROUPS.map(g=>`<option ${g===grpVal?'selected':''}>${g}</option>`).join('')}</select></div>
+    <div class="field"><label for="if-unit">Đơn vị</label><input class="inp" id="if-unit" value="${esc(c.unit||'')}"></div>
+    <div class="field"><label for="if-qty" id="if-qty-l">${qtyLabel(grpVal)}</label><input class="inp" id="if-qty" inputmode="decimal" value="${num(c.qty)}"></div>
+    <div class="field"><label for="if-price">Đơn giá (₫)</label><input class="inp" id="if-price" inputmode="numeric" value="${num(c.price).toLocaleString('vi-VN')}"></div>`}
+    <div class="field"><label for="if-sup">Nơi đặt hàng</label><input class="inp" id="if-sup" value="${esc(c.supplier||'')}" placeholder="Shopee, Sieuthi10k, tên NCC + SĐT…"></div>
+    <div class="field"><label for="if-link">Link đặt hàng</label><input class="inp" id="if-link" type="url" value="${esc(c.link||'')}" placeholder="https://">${c.link?`<a class="tiny" href="${esc(c.link)}" target="_blank" rel="noopener">Mở link đặt hàng ↗</a>`:''}</div>
+    <div class="field"><label for="if-variant">Phân loại trên shop</label><input class="inp" id="if-variant" value="${esc(c.variant||'')}" placeholder="Đúng chữ khi chọn phân loại, VD: Trắng – 300ml"></div>
+    <div class="field"><label for="if-link2">Link dự phòng (shop khác)</label><input class="inp" id="if-link2" type="url" value="${esc(c.link2||'')}" placeholder="https://">${c.link2?`<a class="tiny" href="${esc(c.link2)}" target="_blank" rel="noopener">Mở link dự phòng ↗</a>`:''}</div>
+    ${!isNew&&c.link?`<div class="full linkbox ${linkState(c)}" id="if-linkbox"><span id="if-linktxt">${esc(linkStatusText(c))}</span>
+      <div class="tools edit-only"><button type="button" class="btn sm" id="if-link-ok">Đã mở link: vẫn đúng mẫu</button>
+      <select class="inp" id="if-issue" style="width:auto;padding:3px 8px;font-size:12px" aria-label="Báo link sai"><option value="">Báo link sai…</option>${LINK_ISSUES.map(x=>`<option>${x}</option>`).join('')}</select></div></div>`:''}
+    <div class="field"><label for="if-brand">Thương hiệu</label><input class="inp" id="if-brand" value="${esc(c.brand||'')}"></div>
+    <div class="field"><label for="if-sku">Mã sản phẩm</label><input class="inp" id="if-sku" value="${esc(c.sku||'')}"></div>
+    <div class="field full"><label for="if-spec">${cons?'Thông số (mùi, dung tích, loại…)':'Thông số (màu, kích thước…)'}</label><textarea class="inp" id="if-spec" rows="2">${esc(c.spec||'')}</textarea></div>
+    <div class="field full"><label for="if-note">Ghi chú khi mua</label><textarea class="inp" id="if-note" rows="2">${esc(c.note||'')}</textarea></div>
+  </fieldset></div>
+  <div class="dlg-f edit-only">${isNew?'':`<button type="button" class="btn ghost" id="if-del">Xoá khỏi danh mục</button><span class="sp"></span>`}<button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri" id="if-save">${isNew?'Thêm món':'Lưu'}</button></div></form>`);
+  S.takeImage=canImg?async(f,force)=>{if(!f||!/^image\//.test(f.type))return;
+    if(!force&&await looksBlank(f)){const u=$('#if-up');u.innerHTML='';u.append('Ảnh này gần như trống hoặc trong suốt, có thể bạn đã copy nhầm khung khuyến mãi của Shopee. Bấm vào ảnh trên Shopee để phóng to rồi mới copy, hoặc chụp màn hình vùng ảnh. ');
+      const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='Vẫn dùng ảnh này';b.onclick=()=>S.takeImage(f,true);u.append(b);return}
+    $('#if-up').textContent='Đang tải ảnh…';
+    try{const res=await upImage(f);img=res.id;$('#if-img').innerHTML=`<img src="${res.url}" alt="">`;$('#if-up').textContent='Đã tải ảnh, bấm Lưu để giữ'}
+    catch(err){$('#if-up').textContent=upErr(err)}}:null;
+  if(S.takeImage){$('#if-file').onchange=ev=>S.takeImage(ev.target.files[0]);const dz=$('#if-drop');
+    dz.ondragover=ev=>{ev.preventDefault();dz.classList.add('drag')};dz.ondragleave=()=>dz.classList.remove('drag');
+    dz.ondrop=ev=>{ev.preventDefault();dz.classList.remove('drag');S.takeImage(ev.dataTransfer.files[0])}}
+  $('#if-group').onchange=ev=>{$('#if-qty-l').textContent=qtyLabel(ev.target.value)};
+  if(cons){const up=()=>{const pk=num($('#if-pack').value)||1,pr=num($('#if-price').value),u=$('#if-uunit').value.trim()||'cái';$('#if-unitprice').textContent=pr?'≈ '+vnd(Math.round(pr/pk))+' / '+u+(num($('#if-per').value)?' · '+vnd(Math.round(pr/pk*num($('#if-per').value)))+' / phòng / tháng':''):''};['#if-pack','#if-price','#if-uunit','#if-per'].forEach(x=>$(x).addEventListener('input',up));up()}
+  if($('#if-link-ok'))$('#if-link-ok').onclick=async()=>{try{await markLinkOk(c.id);$('#if-linktxt').textContent='Đã ghi nhận hôm nay ('+dm(new Date())+'): link vẫn đúng mẫu.';$('#if-linkbox').className='full linkbox ok'}catch(err){fail(err)}};
+  if($('#if-issue'))$('#if-issue').onchange=async ev=>{const v=ev.target.value;if(!v)return;try{await reportLink(c.id,v);$('#if-linktxt').textContent='Đã báo link sai: '+v+'. Dán link mới (hoặc chuyển link dự phòng lên) rồi bấm Lưu.';$('#if-linkbox').className='full linkbox bad'}catch(err){fail(err)}};
+  if(!isNew&&$('#if-req'))$('#if-req').onclick=async ev=>{const btn=ev.target;const cur=S.catalog.find(x=>x.id===c.id)||c;
+    if(reqPending(cur)){try{await S.db.doc('catalog/'+c.id).update({imgReq:null});btn.textContent='Nhờ Claude lấy ảnh từ link';$('#if-up').textContent='Đã huỷ yêu cầu'}catch(err){fail(err)}return}
+    const link=$('#if-link').value.trim();if(!/^https?:\/\//.test(link)){$('#if-up').textContent='Nhập link đặt hàng (bắt đầu bằng https://) trước, rồi bấm lại.';$('#if-link').focus();return}
+    if(blockedLink(link)){$('#if-up').textContent=BLOCKED_MSG;return}
+    try{await requestImage(c.id,link,$('#if-spec').value.trim());btn.textContent='Huỷ yêu cầu lấy ảnh';$('#if-up').textContent='Đã gửi yêu cầu. Nhắn Claude “lấy ảnh cho Sổ Setup Phòng” để xử lý.'}catch(err){fail(err)}};
+  if(!isNew)$('#if-del').onclick=async ev=>{const b=ev.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Bấm lần nữa để xoá';b.classList.remove('ghost');return}
+    try{await S.db.doc('catalog/'+c.id).delete();$('#dlg').close();toast('Đã xoá khỏi danh mục. Các dự án cũ vẫn giữ món này.')}catch(err){fail(err)}};
+  $('#item-form').onsubmit=async ev=>{ev.preventDefault();const g=$('#if-group').value;
+    const data={name:$('#if-name').value.trim(),group:['Decor','Đầu tư chung'].includes(g)?(c.group&&!['Decor',...HOUSE_GROUPS].includes(c.group)?c.group:'Khác'):g,
+      scope:g==='Decor'?'decor':HOUSE_GROUPS.includes(g)?'shared':'room',unit:$('#if-unit').value.trim(),qty:num($('#if-qty').value),price:num($('#if-price').value),
+      supplier:$('#if-sup').value.trim(),link:$('#if-link').value.trim(),variant:$('#if-variant').value.trim(),link2:$('#if-link2').value.trim(),brand:$('#if-brand').value.trim(),sku:$('#if-sku').value.trim(),
+      spec:$('#if-spec').value.trim(),note:$('#if-note').value.trim(),image:img,order:num(c.order)||Date.now()%100000,...stamp()};
+    const cur=S.catalog.find(x=>x.id===c.id)||{};if(cur.lastOrder)data.lastOrder=cur.lastOrder;
+    if(cons)Object.assign(data,{group:CONS,scope:'cons',qty:0,useUnit:$('#if-uunit').value.trim()||'cái',perMonth:num($('#if-per').value),packSize:Math.max(1,num($('#if-pack').value)||1)});
+    data.imgReq=img&&img!==cur.image?null:(cur.imgReq||null);
+    const lc=data.link!==(cur.link||'');
+    Object.assign(data,{linkCheckedAt:lc&&data.link?new Date().toISOString():(cur.linkCheckedAt||null),linkCheckedBy:lc&&data.link?(S.uid||''):(cur.linkCheckedBy||''),linkIssue:lc?null:(cur.linkIssue||null)});
+    try{await S.db.doc('catalog/'+(c.id||nid('c'))).set(data);if(c.id&&img&&img!==c.image)await pushImage(c.id,img,c.image);$('#dlg').close();toast(cons?(isNew?'Đã thêm đồ tiêu hao':'Đã lưu'):isNew?'Đã thêm vào danh mục':'Đã lưu. Dự án đang làm: bấm “Cập nhật theo danh mục” ở tab Dự toán để lấy thông tin mới.')}catch(err){fail(err)}};
+}
+
+/* ---------- image upload ---------- */
+// re-encode to JPEG (max 1800px) before upload: web copies are often WEBP/AVIF/huge PNG that the asset store may refuse; falls back to the original file
+async function prepImage(f){try{const bm=await createImageBitmap(f);const sc=Math.min(1,1800/Math.max(bm.width,bm.height));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*sc));cv.height=Math.max(1,Math.round(bm.height*sc));
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bm,0,0,cv.width,cv.height);
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.86));return b?new File([b],(String(f.name||'anh').replace(/\.[^.]+$/,'')||'anh')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+async function upImage(f){const g=await prepImage(f);try{return await S.assets.upload(g)}catch(e){if(g!==f)return await S.assets.upload(f);throw e}}
+const upErr=err=>{console.error(err);const c=err&&(err.code||err.name);return c==='too_large'?'Ảnh quá lớn, chọn ảnh nhỏ hơn':c==='unsupported_type'?'Định dạng ảnh không hỗ trợ, thử chụp màn hình vùng ảnh rồi dán':c==='permission_denied'||c==='forbidden'?'Tài khoản này không có quyền tải ảnh lên':'Chưa tải được ảnh ('+(c||(err&&err.message)||'lỗi không rõ')+'), thử lại hoặc chụp màn hình gửi Claude'};
+/* ---------- image requests ---------- */
+const reqPending=c=>!!(c&&c.imgReq&&c.imgReq.status==='pending');
+function reqText(c){const q=c&&c.imgReq;if(!q)return'';const w=q.at?new Date(q.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  if(q.status==='pending')return`Đang chờ Claude lấy ảnh (gửi ${w}). Nhắn Claude “lấy ảnh cho Sổ Setup Phòng” để xử lý.`;
+  if(q.status==='failed')return'Claude chưa lấy được ảnh: '+(q.msg||'không mở được link')+'. Dán ảnh thủ công hoặc đổi link rồi nhờ lại.';return''}
+function reqBadge(c){const q=c&&c.imgReq;if(!q)return'';if(q.status==='pending')return'<span class="pill s-waiting">Chờ Claude lấy ảnh</span>';
+  if(q.status==='failed')return`<span class="pill s-partial" title="${esc(q.msg||'')}">Chưa lấy được ảnh</span>`;return''}
+const BLOCKED_SHOP=/(^|\.)(shopee\.vn|shp\.ee|lazada\.vn|tiktok\.com|tiki\.vn)$/i;
+const blockedLink=u=>{try{return BLOCKED_SHOP.test(new URL(u).hostname)}catch(e){return false}};
+const BLOCKED_MSG='Shopee, Lazada, TikTok Shop chặn Claude truy cập nên không lấy ảnh tự động được. Mở link, chọn đúng phân loại, chuột phải vào ảnh → Sao chép hình ảnh, rồi bấm Ctrl+V trong form này.';
+async function requestImage(id,link,spec){await S.db.doc('catalog/'+id).update({link,imgReq:{status:'pending',at:new Date().toISOString(),by:S.uid||'',spec:spec||''},...stamp()})}
+function looksBlank(file){return new Promise(res=>{const url=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{try{const n=48,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d');x.drawImage(im,0,0,n,n);
+    const d=x.getImageData(0,0,n,n).data;let empty=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<25||(d[i]>245&&d[i+1]>245&&d[i+2]>245))empty++}
+    res(empty/(n*n)>0.85)}catch(e){res(false)}finally{URL.revokeObjectURL(url)}};
+  im.onerror=()=>{URL.revokeObjectURL(url);res(false)};im.src=url})}
+async function pushImage(cid,img,old){for(const p of S.projects)for(const l of S.lines[p.id]||[])if(l.catalogId===cid&&(!l.image||l.image===old))await updLine(p.id,l.id,{image:img})}
+document.addEventListener('paste',e=>{if(!$('#dlg').open||!$('#item-form')||!S.takeImage)return;
+  const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));if(!it)return;e.preventDefault();S.takeImage(it.getAsFile())});
+
+/* ---------- export ---------- */
+// group key in the order tab: supplier, area, or the order ref written when the order was sent (one package = one group)
+const buyMode=()=>S.buySup?'supplier':S.buyGroupBy;
+const buyKey=l=>{const m=buyMode();return m==='supplier'?supKey(l.supplier):m==='order'?(String(l.orderRef||'').trim()||'_none'):groupOf(l)};
+const orderLabel=g=>g==='_none'?'Chưa ghi mã đơn':g;
+// already ordered but not everything ordered has arrived yet (compares with what was ordered, not with today's need)
+const waitingIn=l=>buyQty(l)>0&&num(l.received)<num(l.ordered);
+function orderLines(p,g){const m=buyMode();
+  const ls=projLines(p.id).filter(l=>remain(l)>0&&buyKey(l)===g);
+  return{ls,label:m==='supplier'?(supLabels(ls)[g]||'Chưa có nơi đặt'):m==='order'?orderLabel(g):g}}
+async function saveFile(filename,data,fallbackTitle,fallbackText){
+  if(S.downloads){try{await S.downloads.save({filename,data});return true}catch(e){if(e&&e.code==='declined')return false}}
+  openText(fallbackTitle,fallbackText);return false}
+async function imgForSheet(id){if(!id)return null;try{const r=await fetch(blob(id));if(!r.ok)return null;const bm=await createImageBitmap(await r.blob());
+  const s=Math.min(1,240/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*s));cv.height=Math.max(1,Math.round(bm.height*s));
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bm,0,0,cv.width,cv.height);
+  const out=await new Promise(res=>cv.toBlob(res,'image/jpeg',0.85));return out?{buf:await out.arrayBuffer(),w:cv.width,h:cv.height}:null}catch(e){return null}}
+const ORDER_HEAD=['STT','Tên hàng','Mã sản phẩm','Thương hiệu','Thông số','Phân loại','Số lượng','Đơn vị','Đơn giá dự kiến','Thành tiền','Link đặt hàng','Ghi chú'];
+// one order item, from a project line or straight from the catalog
+const lineItem=l=>({name:l.name,sku:skuOf(l),brand:brandOf(l),spec:l.spec,variant:variantOf(l),qty:remain(l),unit:l.unit,price:num(l.price),link:linkOf(l),bad:linkState(catOf(l))==='bad',image:catOf(l).image||l.image});
+const catItem=(c,qty)=>({name:c.name,sku:c.sku,brand:c.brand,spec:c.spec,variant:c.variant,qty,unit:c.unit,price:num(c.price),link:c.link,bad:linkState(c)==='bad',image:c.image});
+const specTxt=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean).join(', ');
+function orderText(items,label,to){return `Đơn đặt hàng – ${label}\nGiao đến: ${to}\n`+items.map((x,i)=>`${i+1}. ${x.name}${x.sku?' ['+x.sku+']':''}${x.spec?' ('+specTxt(x.spec)+')':''}${x.variant?' – phân loại: '+x.variant:''}: ${x.qty} ${x.unit||'cái'}`).join('\n')}
+function orderRows(items,label,to,today){
+  const body=items.map((x,i)=>[i+1,x.name,x.sku||'',x.brand||'',specTxt(x.spec),x.variant||'',x.qty,x.unit||'cái',x.price||'',x.price?x.qty*x.price:'',x.link||'',x.bad?'LINK ĐANG BỊ BÁO SAI':'']);
+  const total=items.reduce((s,x)=>s+x.qty*(x.price||0),0);
+  return{body,total,rows:[['PHIẾU ĐẶT HÀNG'],['Nơi đặt: '+label],['Giao đến: '+to],['Ngày đặt: '+today+' · '+items.length+' món'],[],ORDER_HEAD,...body,['','TỔNG CỘNG','','','','','','','',total,'','']]}}
+function sheetName(label,used){const s=String(label||'Phieu').replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28)||'Phieu';let n=s,i=2;
+  while(used.has(n.toLowerCase()))n=s.slice(0,25)+' '+i++;used.add(n.toLowerCase());return n}
+// one worksheet per supplier; returns how many items had no photo
+async function addOrderSheet(wb,name,b){const{items,rows,body,total}=b;
+  const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:6}]});
+  const H=['STT','Hình ảnh',...ORDER_HEAD.slice(1)];const last=String.fromCharCode(64+H.length);
+  ws.columns=[5,16,30,30,14,28,20,9,8,13,14,16,22].map(w=>({width:w}));
+  rows.slice(0,4).forEach((r,i)=>{ws.mergeCells(`A${i+1}:${last}${i+1}`);const c=ws.getCell(`A${i+1}`);c.value=r[0];c.font=i?{size:12}:{size:16,bold:true}});
+  const thin={style:'thin',color:{argb:'FFBFC8C2'}};const border={top:thin,left:thin,bottom:thin,right:thin};
+  const hr=ws.getRow(6);hr.values=H;hr.height=22;hr.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE3EDE7'}};c.border=border;c.alignment={vertical:'middle',horizontal:'center',wrapText:true}});
+  const imgs=await Promise.all(items.map(x=>imgForSheet(x.image)));
+  items.forEach((x,i)=>{const r=body[i];const link=r[10];const rn=7+i;const row=ws.getRow(rn);
+    row.values=[r[0],'',r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8]||null,r[9]||null,link?{text:'Mở link',hyperlink:link}:'',r[11]];
+    row.height=82;row.eachCell({includeEmpty:true},(c,ci)=>{c.border=border;c.alignment={vertical:'middle',wrapText:true,horizontal:[1,8,9].includes(ci)?'center':undefined}});
+    row.getCell(10).numFmt='#,##0';row.getCell(11).numFmt='#,##0';if(link)row.getCell(12).font={color:{argb:'FF1F5C48'},underline:true};
+    if(r[11])row.getCell(13).font={color:{argb:'FFB23B2E'},bold:true};
+    const im=imgs[i];if(im){const id=wb.addImage({buffer:im.buf,extension:'jpeg'});const s=100/Math.max(im.w,im.h);
+      ws.addImage(id,{tl:{col:1.08,row:rn-1+0.06},ext:{width:Math.round(im.w*s),height:Math.round(im.h*s)},editAs:'oneCell'})}
+    else row.getCell(2).value='(chưa có ảnh)'});
+  const tr=ws.getRow(7+items.length);tr.values=['','','TỔNG CỘNG','','','','',items.reduce((s,x)=>s+x.qty,0),'','',total];tr.font={bold:true};tr.getCell(11).numFmt='#,##0';
+  return imgs.filter(x=>!x).length}
+// parts = [{label, items}] → one Excel file, one sheet per part
+async function saveOrders(parts,to,fbase,hint){parts=parts.filter(pt=>pt.items.length);if(!parts.length)return toast('Không còn món nào cần đặt');
+  const today=new Date().toLocaleDateString('vi-VN');const fname=`${fbase}-${today.replace(/\//g,'-')}`;
+  const built=parts.map(pt=>({...pt,...orderRows(pt.items,pt.label,to,today)}));
+  const title='Phiếu đặt hàng – '+(parts.length>1?parts.length+' nơi đặt':parts[0].label);
+  const txt=built.map(b=>b.rows.map(r=>r.join('\t')).join('\n')).join('\n\n');
+  const badN=parts.reduce((s,pt)=>s+pt.items.filter(x=>x.bad).length,0);
+  if(window.ExcelJS){try{toast('Đang tạo phiếu kèm ảnh…');const wb=new ExcelJS.Workbook();const used=new Set();let noImg=0;
+    for(const b of built)noImg+=await addOrderSheet(wb,sheetName(b.label,used),b);
+    const buf=await wb.xlsx.writeBuffer();
+    const ok=await saveFile(fname+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),title,txt);
+    if(ok)toast(badN?`Đã lưu phiếu. Chú ý: ${badN} món có link đang bị báo sai, kiểm lại trước khi gửi`:noImg?`Đã lưu phiếu. ${noImg} món chưa có ảnh, nên bổ sung trong Danh mục đồ`:(hint||'Đã lưu phiếu kèm ảnh'));return}catch(e){console.error(e)}}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=built.map(b=>b.rows.map(r=>r.map(q).join(',')).join('\r\n')).join('\r\n\r\n');
+  const ok=await saveFile(fname+'.csv',new Blob(['﻿'+csv],{type:'text/csv'}),title,txt);
+  if(ok)toast('Đã lưu phiếu đặt hàng')}
+function exportOrder(p,g){const{ls,label}=orderLines(p,g);
+  return saveOrders([{label,items:ls.map(lineItem)}],p.name+(p.address?' – '+p.address:''),`Dat-hang-${rk(label).slice(2)}-${rk(p.name).slice(2)}`,'Đã lưu phiếu kèm ảnh, gửi file qua Zalo rồi bấm “Đã gửi đơn”')}
+
+/* ---------- quick order for a few extra rooms, no project ---------- */
+const QDEF=()=>({rooms:1,staff:1,to:'',scopes:['room','decor'],qty:{},drop:[],add:[]});
+S.quick=(()=>{try{const v=JSON.parse(localStorage.getItem('quickOrder')||'{}');return{...QDEF(),...(v&&typeof v==='object'?v:{})}}catch(e){return QDEF()}})();
+function saveQuick(){try{localStorage.setItem('quickOrder',JSON.stringify(S.quick))}catch(e){}}
+const QSCOPES=[['room','Đồ thiết yếu'],['decor','Decor'],['shared','Công cụ vệ sinh + đầu tư chung']];
+const quickDef=c=>{const per=num(c.qty)||1;return c.scope==='shared'?(isStaffG(c.group)?per*(num(S.quick.staff)||1):per):per*S.quick.rooms};
+function quickItems(){const Q=S.quick;
+  return S.catalog.filter(c=>!isCons(c)).filter(c=>Q.add.includes(c.id)||(Q.scopes.includes(c.scope||'room')&&num(c.qty)>0&&!Q.drop.includes(c.id))).sort(gsortCat)
+    .map(c=>({c,qty:Q.qty[c.id]!=null?num(Q.qty[c.id]):quickDef(c)}))}
+const quickTo=()=>S.quick.to.trim()||`${S.quick.rooms} phòng phát sinh`;
+function quickParts(g){const act=quickItems().filter(x=>x.qty>0);const lab=supLabels(act.map(x=>x.c));
+  const keys=g==='*'?Object.keys(lab).sort((a,b)=>(a==='_none')-(b==='_none')||lab[a].localeCompare(lab[b],'vi')):[g];
+  return keys.map(k=>({label:lab[k]||'Chưa có nơi đặt',items:act.filter(x=>supKey(x.c.supplier)===k).map(x=>catItem(x.c,x.qty))}))}
+function viewQuick(){const Q=S.quick;const all=quickItems();const act=all.filter(x=>x.qty>0);
+  const lab=supLabels(all.map(x=>x.c));const groups={};all.forEach(x=>{const k=supKey(x.c.supplier);(groups[k]=groups[k]||[]).push(x)});
+  const keys=Object.keys(groups).sort((a,b)=>(a==='_none')-(b==='_none')||groups[b].length-groups[a].length);
+  const total=act.reduce((s,x)=>s+x.qty*num(x.c.price),0);const noPrice=act.filter(x=>!num(x.c.price)).length;
+  const shown=new Set(all.map(x=>x.c.id));const more=S.catalog.filter(c=>!shown.has(c.id)&&!isCons(c)).sort(gsortCat);
+  const row=x=>{const c=x.c;return `<div class="crow"${x.qty>0?'':' style="opacity:.55"'}>
+    <div class="namecell">${c.image?`<img class="thumb" src="${blob(c.image)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<div style="min-width:0"><div><b>${esc(c.name)}</b> ${linkBadge(c)}</div>
+      <div class="tiny muted num">${esc(groupOfCat(c))} · chuẩn ${num(c.qty)||'chưa đặt'} ${esc(c.unit||'cái')}${perTxt(c)} · ${num(c.price)?vnd(c.price):'<span style="color:var(--warn)">chưa có giá</span>'}${c.variant?' · phân loại: '+esc(c.variant):''}</div></div></div>
+    <div class="qrow"><input class="cell-inp" id="q-${c.id}" data-q-qty="${c.id}" value="${x.qty}" inputmode="decimal" aria-label="Số lượng đặt ${esc(c.name)}"><span class="tiny muted">${esc(c.unit||'cái')}</span>
+      <span class="num qsum">${num(c.price)&&x.qty?vnd(x.qty*num(c.price)):''}</span><button class="btn sm ghost" data-act="q-drop" data-id="${c.id}" aria-label="Bỏ ${esc(c.name)} khỏi phiếu">Bỏ</button></div></div>`};
+  return `<div class="head"><div><div class="eyebrow">Không cần tạo dự án</div><h1>Đặt lẻ theo phòng</h1>
+      <p class="sub">Phát sinh thêm 1, 2, 3 phòng: nhập số phòng, sửa số lượng nếu cần, rồi xuất phiếu theo từng nơi đặt. Phiếu không lưu vào dự án nào, ai mở trang cũng dùng được.</p></div>
+    <button class="btn" data-act="q-reset">Làm lại từ đầu</button></div>
+  <section class="sup" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+    <div class="tools" style="align-items:flex-end">
+      <div class="field" style="width:110px"><label for="q-rooms">Số phòng</label><input class="inp num" id="q-rooms" type="number" min="1" max="60" inputmode="numeric" value="${Q.rooms}"></div>
+      ${Q.scopes.includes('shared')?`<div class="field" style="width:130px"><label for="q-staff">Số NV dọn dẹp</label><input class="inp num" id="q-staff" type="number" min="1" max="50" inputmode="numeric" value="${num(Q.staff)||1}"></div>`:''}
+      <div class="field" style="flex:1;min-width:200px"><label for="q-to">Giao đến (in lên phiếu)</label><input class="inp" id="q-to" value="${esc(Q.to)}" placeholder="VD: P.405 – 580 Trường Chinh"></div></div>
+    <div class="chips">${QSCOPES.map(([k,t])=>`<button class="chip" data-act="q-scope" data-v="${k}" aria-pressed="${Q.scopes.includes(k)}">${t}</button>`).join('')}</div>
+    <div class="tools"><select class="inp" id="q-add" style="width:auto;max-width:300px"><option value="">+ Thêm món khác từ danh mục…</option>${more.map(c=>`<option value="${c.id}">${esc(groupOfCat(c))} · ${esc(c.name)}</option>`).join('')}</select>
+      ${Q.drop.length?`<button class="btn sm ghost" data-act="q-undrop">Hiện lại ${Q.drop.length} món đã bỏ</button>`:''}<span class="sp"></span>
+      <span class="num"><b>${act.length}</b> món · <b>${vnd(total)}</b>${noPrice?` · <span style="color:var(--warn)">${noPrice} món chưa có giá</span>`:''}</span>
+      ${act.length?'<button class="btn pri" data-act="q-export" data-g="*">Xuất tất cả (Excel, mỗi nơi đặt 1 sheet)</button>':''}</div>
+    <span class="tiny muted">Số lượng = SL chuẩn mỗi phòng trong danh mục × số phòng (Công cụ vệ sinh tính theo số nhân viên dọn dẹp, đầu tư chung tính theo nhà). Đổi số phòng sẽ tính lại các số đã sửa tay.</span>
+  </section>
+  ${!S.loaded.catalog?'<div class="empty">Đang tải danh mục…</div>':keys.length?keys.map(k=>{const gl=groups[k];const ga=gl.filter(x=>x.qty>0);const sum=ga.reduce((s,x)=>s+x.qty*num(x.c.price),0);
+    return `<section class="sup"><div class="sup-h"><h2>${esc(lab[k])}</h2><span class="muted tiny num">${ga.length} món · ${vnd(sum)}</span>
+      ${ga.length?`<button class="btn sm pri" data-act="q-export" data-g="${esc(k)}">Xuất phiếu (Excel)</button><button class="btn sm" data-act="q-copy" data-g="${esc(k)}">Sao chép chữ</button>`:''}</div>${gl.map(row).join('')}</section>`}).join(''):
+    '<div class="empty"><b>Chưa có món nào</b><span>Chọn ít nhất một nhóm ở trên hoặc thêm món từ danh mục.</span></div>'}`}
+
+/* ---------- consumables: stored outside the investment budget, ordered monthly by norm or by hand ---------- */
+const CODEF=()=>({pid:'',rooms:1,months:1,to:'',qty:{},stock:{}});
+S.co=(()=>{try{const v=JSON.parse(localStorage.getItem('consOrder')||'{}');return{...CODEF(),...(v&&typeof v==='object'?v:{})}}catch(e){return CODEF()}})();
+function saveCo(){try{localStorage.setItem('consOrder',JSON.stringify(S.co))}catch(e){}}
+const coTo=()=>S.co.to.trim()||`${S.co.rooms} phòng`;
+const packTxt=c=>{const pk=num(c.packSize)||1,u=c.useUnit||'cái';return pk>1?`${c.unit||'đơn vị'} ${pk.toLocaleString('vi-VN')} ${u}`:''};
+function coRows(){const Q=S.co;return S.catalog.filter(isCons).sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(c=>{const pk=num(c.packSize)||1;
+  const use=num(c.perMonth)*Q.rooms*Q.months;const stock=num(Q.stock[c.id]);const auto=num(c.perMonth)?Math.max(0,Math.ceil((use-stock)/pk-1e-9)):0;
+  const hand=Q.qty[c.id]!=null;return{c,pk,use,stock,auto,hand,qty:hand?num(Q.qty[c.id]):auto}})}
+function coParts(g){const act=coRows().filter(x=>x.qty>0);const lab=supLabels(act.map(x=>x.c));
+  const keys=g==='*'?Object.keys(lab).sort((a,b)=>(a==='_none')-(b==='_none')||lab[a].localeCompare(lab[b],'vi')):[g];
+  return keys.map(k=>({label:lab[k]||'Chưa có nơi đặt',items:act.filter(x=>supKey(x.c.supplier)===k).map(x=>({...catItem(x.c,x.qty),spec:[x.c.spec,packTxt(x.c)].filter(Boolean).join(' · ')}))}))}
+function viewCons(){const Q=S.co;const all=coRows();const act=all.filter(x=>x.qty>0);
+  const lab=supLabels(all.map(x=>x.c));const groups={};all.forEach(x=>{const k=supKey(x.c.supplier);(groups[k]=groups[k]||[]).push(x)});
+  const keys=Object.keys(groups).sort((a,b)=>(a==='_none')-(b==='_none')||lab[a].localeCompare(lab[b],'vi'));
+  const total=act.reduce((s,x)=>s+x.qty*num(x.c.price),0);const noPrice=act.filter(x=>!num(x.c.price)).length;
+  const per=all.reduce((s,x)=>s+num(x.c.perMonth)*num(x.c.price)/x.pk,0);
+  const row=x=>{const c=x.c,u=esc(c.useUnit||'cái'),bu=esc(c.unit||'cái');const lo=c.lastOrder;return `<div class="crow"${x.qty>0?'':' style="opacity:.6"'}>
+    <div class="namecell">${c.image?`<img class="thumb" src="${blob(c.image)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<div style="min-width:0">
+      <div><button class="lnk" data-act="edit-item" data-id="${c.id}" style="color:inherit;text-decoration:none;font-weight:600">${esc(c.name)}</button> ${linkBadge(c)}${c.link?` <a class="tiny" href="${esc(c.link)}" target="_blank" rel="noopener">Mở link ↗</a>`:''}</div>
+      <div class="tiny muted num">${num(c.perMonth)?`Định mức ${num(c.perMonth).toLocaleString('vi-VN')} ${u}/phòng/tháng → cần ${x.use.toLocaleString('vi-VN')} ${u}`:'<span style="color:var(--warn)">chưa có định mức, nhập số đặt tay</span>'}
+        · ${packTxt(c)?esc(packTxt(c))+' · ':''}${num(c.price)?vnd(c.price)+' / '+bu:'<span style="color:var(--warn)">chưa có giá</span>'}${c.variant?' · phân loại: '+esc(c.variant):''}</div>
+      ${lo&&lo.at?`<div class="tiny muted num">Đặt gần nhất ${dm(lo.at)}: ${num(lo.qty)} ${esc(lo.unit||bu)}${lo.to?' cho '+esc(lo.to):''}</div>`:''}</div></div>
+    <div class="qrow"><label class="tiny muted" for="cs-${c.id}">Còn tồn</label><input class="cell-inp" id="cs-${c.id}" data-co-stock="${c.id}" value="${x.stock||''}" placeholder="0" inputmode="decimal" title="Số ${u} còn trong kho, được trừ ra khi tính số cần đặt"><span class="tiny muted">${u}</span>
+      <label class="tiny muted" for="cq-${c.id}">Đặt</label><input class="cell-inp" id="cq-${c.id}" data-co-qty="${c.id}" value="${x.qty}" inputmode="decimal" style="${x.hand?'color:var(--pine);font-weight:600':''}" aria-label="Số ${bu} cần đặt"><span class="tiny muted">${bu}</span>
+      ${x.hand&&num(c.perMonth)?`<button class="btn sm ghost" data-act="co-auto" data-id="${c.id}" title="Về số tính theo định mức (${x.auto})">↺ ${x.auto}</button>`:''}
+      <span class="num qsum">${num(c.price)&&x.qty?vnd(x.qty*num(c.price)):''}</span></div></div>`};
+  return `<div class="head"><div><div class="eyebrow">Vận hành · ngoài dự toán đầu tư</div><h1>Đồ tiêu hao</h1>
+      <p class="sub">Lưu thông tin đồ tiêu hao (giấy vệ sinh, dầu gội, bàn chải…) và đặt khi cần. Số đặt tự tính = định mức × số phòng × số tháng − tồn kho, làm tròn lên theo đơn vị mua; muốn đặt số khác thì sửa thẳng ô “Đặt”.</p></div>
+    <div class="tools"><button class="btn" data-act="co-reset">Tính lại từ đầu</button><button class="btn pri edit-only" data-act="new-cons">+ Thêm đồ tiêu hao</button></div></div>
+  <section class="sup" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+    <div class="tools" style="align-items:flex-end">
+      <div class="field" style="min-width:180px"><label for="co-proj">Đặt cho nhà</label><select class="inp" id="co-proj"><option value="">Tự nhập số phòng</option>${S.projects.map(pp=>`<option value="${pp.id}" ${Q.pid===pp.id?'selected':''}>${esc(pp.name)} (${(pp.rooms||[]).length} phòng)</option>`).join('')}</select></div>
+      <div class="field" style="width:100px"><label for="co-rooms">Số phòng</label><input class="inp num" id="co-rooms" type="number" min="1" inputmode="numeric" value="${Q.rooms}"></div>
+      <div class="field" style="width:100px"><label for="co-months">Số tháng</label><input class="inp num" id="co-months" type="number" min="0.25" step="0.25" inputmode="decimal" value="${Q.months}"></div>
+      <div class="field" style="flex:1;min-width:200px"><label for="co-to">Giao đến (in lên phiếu)</label><input class="inp" id="co-to" value="${esc(Q.to)}" placeholder="VD: LOCI Triều Khúc – số nhà…"></div></div>
+    <div class="tools"><span class="num"><b>${act.length}</b> món · <b>${vnd(total)}</b>${noPrice?` · <span style="color:var(--warn)">${noPrice} món chưa có giá</span>`:''}</span>
+      ${per?`<span class="tiny muted num">Chi phí theo định mức ≈ ${vnd(Math.round(per))} / phòng / tháng</span>`:''}<span class="sp"></span>
+      ${act.length?'<button class="btn pri" data-act="co-export" data-g="*">Xuất tất cả (Excel, mỗi nơi đặt 1 sheet)</button><button class="btn edit-only" data-act="co-done" data-g="*">Đã đặt tất cả</button>':''}</div>
+  </section>
+  ${!S.loaded.catalog?'<div class="empty">Đang tải…</div>':keys.length?keys.map(k=>{const gl=groups[k];const ga=gl.filter(x=>x.qty>0);const sum=ga.reduce((s,x)=>s+x.qty*num(x.c.price),0);
+    return `<section class="sup"><div class="sup-h"><h2>${esc(lab[k])}</h2><span class="muted tiny num">${ga.length}/${gl.length} món đang đặt · ${vnd(sum)}</span>
+      ${ga.length?`<button class="btn sm pri" data-act="co-export" data-g="${esc(k)}">Xuất phiếu (Excel)</button><button class="btn sm" data-act="co-copy" data-g="${esc(k)}">Sao chép chữ</button><button class="btn sm ghost edit-only" data-act="co-done" data-g="${esc(k)}">Đã đặt</button>`:''}</div>${gl.map(row).join('')}</section>`}).join(''):
+    '<div class="empty"><b>Chưa có đồ tiêu hao nào</b><span>Bấm “+ Thêm đồ tiêu hao”: nhập tên, định mức 1 phòng/tháng, quy cách mua (VD: thùng 10 cuộn), giá và nơi đặt.</span></div>'}`}
+
+// order with full specs for one kind of item (default: every painting): spec, concept size/colour/position, which rooms; sheet 2 lists it room by room
+function specLines(p,q){const w=fold(q).trim().split(/\s+/).filter(Boolean);return projLines(p.id).filter(l=>need(l)>0&&w.every(x=>fold(l.name).includes(x)))}
+function specRoomsOf(p,l){const rooms=p.rooms||[];if(l.scope==='shared')return[{r:'Khu chung',q:need(l)}];
+  if(isRD(l))return rooms.map(r=>({r,q:roomQty(p,r,l.catalogId)})).filter(x=>x.q>0);return num(l.qtyPerRoom)?rooms.slice(0,num(l.roomsCount)||rooms.length).map(r=>({r,q:num(l.qtyPerRoom)})):[]}
+function specDetail(p,l,r){if(!isRD(l))return'';const cs=r?conceptsOf(p,r):S.concepts.filter(c=>(p.rooms||[]).some(x=>conceptsOf(p,x).some(k=>k.id===c.id)&&cQtyIn(p,x,c,l.catalogId)>0));
+  return cs.map(c=>{const it=itemOf(c,l.catalogId);if(!it||(r&&!(cQtyIn(p,r,c,l.catalogId)>0)))return'';const t=cDetailTxt(it);return t?(r?t:c.name+': '+t):''}).filter(Boolean).join('\n')}
+const roomsTxt=xs=>{const m={};xs.forEach(x=>(m[x.q]=m[x.q]||[]).push(x.r));return Object.entries(m).map(([q,rs])=>rs.join(', ')+' (×'+q+')').join('; ')};
+async function exportSpecOrder(p,q){const ls=specLines(p,q);if(!ls.length)return toast('Dự án không có món nào khớp “'+q+'”');
+  const today=new Date().toLocaleDateString('vi-VN');const title='ĐƠN '+q.toUpperCase()+' – '+p.name;
+  const rows=ls.map(l=>{const rs=specRoomsOf(p,l);l={...l,name:catOf(l).name||l.name};return{l,spec:specOf({spec:catOf(l).spec||l.spec,variant:variantOf(l)}),detail:specDetail(p,l),rooms:roomsTxt(rs),rs,
+    need:need(l),have:num(l.onHand),buy:buyQty(l),ord:Math.max(num(l.ordered),num(l.received)),left:remain(l),price:num(l.price),image:catOf(l).image||l.image||cItemImg(S.concepts,l.catalogId)}});
+  const total=rows.reduce((a,x)=>a+x.buy*x.price,0);
+  const txt=[title,'Giao đến: '+[...new Set([p.name,p.address].filter(Boolean))].join(' – '),'Ngày: '+today,''].concat(rows.map((x,i)=>`${i+1}. ${x.l.name}: cần mua ${x.buy} ${x.l.unit||'cái'}${x.spec?'\n   Thông số: '+x.spec:''}${x.detail?'\n   '+x.detail.split('\n').join('\n   '):''}${x.rooms?'\n   Phòng: '+x.rooms:''}`)).join('\n');
+  const fname=`Don-${rk(q).slice(2)}-${rk(p.name).slice(2)}-${today.replace(/\//g,'-')}`;
+  if(window.ExcelJS){try{toast('Đang tạo đơn kèm ảnh…');const wb=new ExcelJS.Workbook();
+    const thin={style:'thin',color:{argb:'FFBFC8C2'}};const border={top:thin,left:thin,bottom:thin,right:thin};
+    const hdr=(ws,rn,H)=>{const hr=ws.getRow(rn);hr.values=H;hr.height=30;hr.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE3EDE7'}};c.border=border;c.alignment={vertical:'middle',horizontal:'center',wrapText:true}})};
+    const top=(ws,lines,last)=>lines.forEach((t,i)=>{ws.mergeCells(`A${i+1}:${last}${i+1}`);const c=ws.getCell(`A${i+1}`);c.value=t;c.font=i?{size:12}:{size:16,bold:true}});
+    const H=['STT','Hình ảnh','Tên món','Thông số','Màu · kích thước · vị trí (theo concept)','Phòng (SL mỗi phòng)','Cần có','Có sẵn','Cần mua','Đã đặt','Còn phải đặt','Đơn vị','Đơn giá','Thành tiền','Nơi đặt','Link','Ghi chú'];
+    const ws=wb.addWorksheet('Đơn',{views:[{state:'frozen',ySplit:5}]});ws.columns=[5,16,26,28,36,26,8,8,9,8,9,8,12,13,16,12,20].map(w=>({width:w}));
+    top(ws,[title,'Giao đến: '+[...new Set([p.name,p.address].filter(Boolean))].join(' – '),'Ngày xuất: '+today+' · '+rows.length+' món · '+rows.reduce((a,x)=>a+x.buy,0)+' cần mua · '+vnd(total)],'Q');hdr(ws,5,H);
+    const imgs=await Promise.all(rows.map(x=>imgForSheet(x.image)));let rn=6,noImg=0;
+    rows.forEach((x,i)=>{const l=x.l;const row=ws.getRow(rn);const link=linkOf(l);
+      row.values=[i+1,'',l.name,x.spec,x.detail,x.rooms,x.need,x.have||'',x.buy,x.ord||'',x.left,l.unit||'cái',x.price||null,x.price?x.buy*x.price:null,firstLine(l.supplier),link?{text:'Mở link',hyperlink:link}:'',l.note||''];
+      row.height=Math.max(82,16*(String(x.detail).split('\n').length+1));row.eachCell({includeEmpty:true},(c,ci)=>{if(ci>H.length)return;c.border=border;c.alignment={vertical:'middle',wrapText:true,horizontal:[1,7,8,9,10,11,12].includes(ci)?'center':undefined}});
+      row.getCell(9).font={bold:true,size:13};row.getCell(13).numFmt='#,##0';row.getCell(14).numFmt='#,##0';
+      const im=imgs[i];if(im){const id=wb.addImage({buffer:im.buf,extension:'jpeg'});const sc=100/Math.max(im.w,im.h);ws.addImage(id,{tl:{col:1.08,row:rn-1+0.06},ext:{width:Math.round(im.w*sc),height:Math.round(im.h*sc)},editAs:'oneCell'})}else{row.getCell(2).value='(chưa có ảnh)';noImg++}
+      rn++});
+    const tr=ws.getRow(rn);tr.getCell(3).value='TỔNG CỘNG';tr.getCell(9).value=rows.reduce((a,x)=>a+x.buy,0);tr.getCell(14).value=total;tr.getCell(14).numFmt='#,##0';tr.font={bold:true};for(let ci=1;ci<=H.length;ci++){const c=tr.getCell(ci);c.border=border;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCEBE3'}}}
+    const H2=['Phòng','Tên món','Số lượng','Thông số','Màu · kích thước · vị trí'];const w2=wb.addWorksheet('Theo phòng',{views:[{state:'frozen',ySplit:3}]});w2.columns=[12,30,10,32,46].map(w=>({width:w}));
+    top(w2,[title+' · theo phòng'],'E');hdr(w2,3,H2);let r2=4;
+    [...(p.rooms||[]),'Khu chung'].forEach(r=>{const its=rows.map(x=>({x,q:(x.rs.find(y=>y.r===r)||{}).q||0})).filter(y=>y.q>0);if(!its.length)return;
+      its.forEach((y,j)=>{const row=w2.getRow(r2);row.values=[j?'':(/^\d/.test(r)?'Phòng '+r:r),y.x.l.name,y.q,y.x.spec,specDetail(p,y.x.l,r==='Khu chung'?null:r)||''];
+        row.eachCell({includeEmpty:true},(c,ci)=>{if(ci>5)return;c.border=border;c.alignment={vertical:'middle',wrapText:true,horizontal:ci===3?'center':undefined}});if(!j)row.getCell(1).font={bold:true};r2++})});
+    const buf=await wb.xlsx.writeBuffer();
+    const ok=await saveFile(fname+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),title,txt);
+    if(ok)toast(noImg?`Đã lưu đơn. ${noImg} món chưa có ảnh`:'Đã lưu đơn kèm ảnh');return}catch(e){console.error(e)}}
+  openText(title,txt)}
+// one room as an Excel sheet: what goes in the room, how many, with a photo per item (catalog template or a real project room)
+const specOf=x=>[specTxt(x.spec),x.variant?'Phân loại: '+x.variant:''].filter(Boolean).join(' · ');
+function roomItems(p,r){const ls=projLines(p.id).filter(l=>need(l)>0);const cs=r==='Khu chung'?[]:conceptsOf(p,r);
+  const sel=r==='Khu chung'?ls.filter(l=>l.scope==='shared'):ls.filter(l=>l.scope!=='shared'&&(!isRD(l)||roomQty(p,r,l.catalogId)>0));
+  return sel.map(l=>({group:groupOf(l),name:l.name,spec:specOf({spec:l.spec,variant:variantOf(l)}),
+    detail:isRD(l)?cs.map(c=>{const it=itemOf(c,l.catalogId);return it&&cQtyIn(p,r,c,l.catalogId)>0?cDetailTxt(it):''}).filter(Boolean).join(' | '):'',
+    qty:isRD(l)?roomQty(p,r,l.catalogId):l.scope==='shared'?need(l):num(l.qtyPerRoom),unit:l.unit,price:num(l.price),image:(isRD(l)&&cItemImg(cs.filter(c=>cQtyIn(p,r,c,l.catalogId)>0),l.catalogId))||catOf(l).image||l.image}))}
+function catRoomItems(){return S.catalog.filter(c=>c.scope!=='shared'&&num(c.qty)>0).sort(gsortCat)
+  .map(c=>({group:groupOfCat(c),name:c.name,spec:specOf(c),detail:'',qty:num(c.qty),unit:c.unit,price:num(c.price),image:c.image}))}
+async function exportRoomSheet(o){const items=o.items.filter(x=>x.qty>0);if(!items.length)return toast('Phòng này chưa có món nào');
+  const today=new Date().toLocaleDateString('vi-VN');const total=items.reduce((a,x)=>a+x.qty*num(x.price),0);
+  const fname=o.file+'-'+today.replace(/\//g,'-');
+  const txt=[o.title,...o.sub,''].concat(items.map((x,i)=>`${i+1}. [${x.group}] ${x.name}: ${x.qty} ${x.unit||'cái'}${x.detail?' ('+x.detail+')':''}`)).join('\n');
+  const H=['STT','Hình ảnh','Món đồ','Thông số','Màu · kích thước · vị trí','Số lượng','Đơn vị','Đơn giá','Thành tiền'];
+  if(window.ExcelJS){try{toast('Đang tạo phiếu phòng kèm ảnh…');
+    const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Phòng',{views:[{state:'frozen',ySplit:o.sub.length+3}]});const last=String.fromCharCode(64+H.length);
+    ws.columns=[5,16,30,28,30,9,8,13,14].map(w=>({width:w}));
+    const head=[o.title,...o.sub,'Ngày xuất: '+today+' · '+items.length+' món · '+items.reduce((a,x)=>a+x.qty,0)+' món đồ · thành tiền '+vnd(total)];
+    head.forEach((t,i)=>{ws.mergeCells(`A${i+1}:${last}${i+1}`);const c=ws.getCell(`A${i+1}`);c.value=t;c.font=i?{size:12}:{size:16,bold:true};c.alignment={wrapText:true,vertical:'middle'}});
+    const thin={style:'thin',color:{argb:'FFBFC8C2'}};const border={top:thin,left:thin,bottom:thin,right:thin};
+    let rn=head.length+2;const hr=ws.getRow(rn);hr.values=H;hr.height=30;hr.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE3EDE7'}};c.border=border;c.alignment={vertical:'middle',horizontal:'center',wrapText:true}});rn++;
+    const imgs=await Promise.all(items.map(x=>imgForSheet(x.image)));let stt=0,noImg=0;
+    GROUPS.forEach(g=>{const gl=items.filter(x=>x.group===g);if(!gl.length)return;
+      const gr=ws.getRow(rn);gr.getCell(1).value=`${g} · ${gl.length} món`;gr.getCell(9).value=gl.reduce((a,x)=>a+x.qty*num(x.price),0);ws.mergeCells(`A${rn}:H${rn}`);gr.height=20;
+      for(let ci=1;ci<=H.length;ci++){const c=gr.getCell(ci);c.font={bold:true};c.border=border;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F3EF'}}}
+      gr.getCell(9).numFmt='#,##0';rn++;
+      gl.forEach(x=>{stt++;const i=items.indexOf(x);const row=ws.getRow(rn);
+        row.values=[stt,'',x.name,x.spec||'',x.detail||'',x.qty,x.unit||'cái',num(x.price)||null,num(x.price)?x.qty*num(x.price):null];
+        row.height=82;row.eachCell({includeEmpty:true},(c,ci)=>{if(ci>H.length)return;c.border=border;c.alignment={vertical:'middle',wrapText:true,horizontal:[1,6,7].includes(ci)?'center':undefined}});
+        row.getCell(6).font={bold:true,size:13};row.getCell(8).numFmt='#,##0';row.getCell(9).numFmt='#,##0';
+        const im=imgs[i];if(im){const id=wb.addImage({buffer:im.buf,extension:'jpeg'});const sc=100/Math.max(im.w,im.h);
+          ws.addImage(id,{tl:{col:1.08,row:rn-1+0.06},ext:{width:Math.round(im.w*sc),height:Math.round(im.h*sc)},editAs:'oneCell'})}
+        else{row.getCell(2).value='(chưa có ảnh)';noImg++}
+        rn++})});
+    const tr=ws.getRow(rn);tr.getCell(3).value='TỔNG 1 PHÒNG';tr.getCell(6).value=items.reduce((a,x)=>a+x.qty,0);tr.getCell(9).value=total;tr.font={bold:true};tr.getCell(9).numFmt='#,##0';
+    for(let ci=1;ci<=H.length;ci++){const c=tr.getCell(ci);c.border=border;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCEBE3'}}}
+    const buf=await wb.xlsx.writeBuffer();
+    const ok=await saveFile(fname+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),o.title,txt);
+    if(ok)toast(noImg?`Đã lưu phiếu phòng. ${noImg} món chưa có ảnh`:'Đã lưu phiếu phòng kèm ảnh');return}catch(e){console.error(e)}}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=[[o.title],...o.sub.map(x=>[x]),[],['STT','Khu vực','Món đồ','Thông số','Màu · kích thước · vị trí','Số lượng','Đơn vị','Đơn giá','Thành tiền'],
+    ...items.map((x,i)=>[i+1,x.group,x.name,x.spec||'',x.detail||'',x.qty,x.unit||'cái',num(x.price)||'',num(x.price)?x.qty*num(x.price):''])].map(r=>r.map(q).join(',')).join('\r\n');
+  const ok=await saveFile(fname+'.csv',new Blob(['﻿'+csv],{type:'text/csv'}),o.title,txt);if(ok)toast('Đã lưu phiếu phòng')}
+function exportRoom(p,r){const cs=r==='Khu chung'?[]:conceptsOf(p,r);
+  return exportRoomSheet({title:(/^\d/.test(String(r))?'PHÒNG '+r:String(r).toUpperCase())+' – '+p.name,
+    sub:[[p.address,p.roomType].filter(Boolean).join(' · '),cs.length?'Decor: '+cs.map(c=>areaOf(c)+': '+c.name).join(' · '):''].filter(Boolean),
+    items:roomItems(p,r),file:`Phong-${rk(r).slice(2)}-${rk(p.name).slice(2)}`})}
+// a project's standard room: its own per-room quantities and prices; decor composed per room is listed on each room's sheet instead
+function projRoomItems(p){return projLines(p.id).filter(l=>l.scope!=='shared'&&!isRD(l)&&num(l.qtyPerRoom)>0&&need(l)>0)
+  .map(l=>({group:groupOf(l),name:l.name,spec:specOf({spec:l.spec,variant:variantOf(l)}),detail:'',qty:num(l.qtyPerRoom),unit:l.unit,price:num(l.price),image:catOf(l).image||l.image}))}
+function exportProjRoomTemplate(p){const rd=rdOn(p)&&projLines(p.id).some(isRD);
+  return exportRoomSheet({title:'PHÒNG MẪU – '+p.name,
+    sub:[[p.address,p.roomType,(p.rooms||[]).length+' phòng'].filter(Boolean).join(' · '),
+      'Số lượng chuẩn cho 1 phòng theo dự toán của dự án. Chưa gồm Công cụ vệ sinh và Đầu tư chung (mua theo nhà)'+(rd?'; decor ghép riêng từng phòng nên xem ở phiếu từng phòng (tab Kiểm trước vận hành).':'.')],
+    items:projRoomItems(p),file:`Phong-mau-${rk(p.name).slice(2)}`})}
+function exportRoomTemplate(){return exportRoomSheet({title:'PHÒNG MẪU – bộ đồ chuẩn cho 1 phòng',
+  sub:['Theo Danh mục đồ: số lượng chuẩn mỗi phòng. Chưa gồm Công cụ vệ sinh và Đầu tư chung (mua theo nhà), decor tuỳ concept từng phòng.'],items:catRoomItems(),file:'Phong-mau'})}
+// budget as Excel with a photo per item, grouped like the Dự toán tab; falls back to CSV
+async function exportBudget(p,cons){const ls=projLines(p.id).filter(l=>need(l)>0&&!!cons===isCons(l));
+  if(!window.ExcelJS||!ls.length)return exportCsv(p);
+  try{toast('Đang tạo bảng dự toán kèm ảnh…');
+    const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Dự toán',{views:[{state:'frozen',ySplit:5}]});
+    const H=['STT','Hình ảnh','Món đồ','Thông số','Đơn vị','SL/phòng','Số phòng / Người dọn','Dự phòng','Cần có','Có sẵn','Cần mua','Đơn giá','Thành tiền','Nơi đặt','Link','Trạng thái','Ghi chú'];
+    const last=String.fromCharCode(64+H.length);
+    ws.columns=[5,16,30,28,8,9,11,9,8,8,9,13,14,18,10,12,24].map(w=>({width:w}));
+    const today=new Date().toLocaleDateString('vi-VN');const total=ls.reduce((a,l)=>a+cost(l),0);
+    const head=[(cons?'BẢNG ĐỒ TIÊU HAO (ngoài dự toán đầu tư) – ':'BẢNG DỰ TOÁN SETUP – ')+p.name,[p.address,(p.rooms||[]).length+' phòng',p.staff?num(p.staff)+' nhân viên dọn dẹp':''].filter(Boolean).join(' · '),'Ngày xuất: '+today+' · '+ls.length+' món · Tổng phần cần mua: '+vnd(total)];
+    head.forEach((t,i)=>{ws.mergeCells(`A${i+1}:${last}${i+1}`);const c=ws.getCell(`A${i+1}`);c.value=t;c.font=i?{size:12}:{size:16,bold:true}});
+    const thin={style:'thin',color:{argb:'FFBFC8C2'}};const border={top:thin,left:thin,bottom:thin,right:thin};
+    const hr=ws.getRow(5);hr.values=H;hr.height=30;hr.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE3EDE7'}};c.border=border;c.alignment={vertical:'middle',horizontal:'center',wrapText:true}});
+    const imgs=await Promise.all(ls.map(l=>imgForSheet(catOf(l).image||l.image)));
+    let rn=6,stt=0,noImg=0;
+    GROUPS.forEach(g=>{const gl=ls.filter(l=>groupOf(l)===g);if(!gl.length)return;
+      const gr=ws.getRow(rn);gr.getCell(1).value=`${g} · ${gl.length} món${isStaffG(g)?' (tính theo nhân viên dọn dẹp)':''}`;gr.getCell(13).value=gl.reduce((a,l)=>a+cost(l),0);
+      ws.mergeCells(`A${rn}:L${rn}`);gr.height=20;
+      for(let ci=1;ci<=H.length;ci++){const c=gr.getCell(ci);c.font={bold:true};c.border=border;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F3EF'}}}
+      gr.getCell(13).numFmt='#,##0';rn++;
+      gl.forEach(l=>{stt++;const i=ls.indexOf(l);const link=linkOf(l);const row=ws.getRow(rn);
+        const spec=[specTxt(l.spec),variantOf(l)?'Phân loại: '+variantOf(l):''].filter(Boolean).join(' · ');
+        row.values=[stt,'',l.name,spec,l.unit||'cái',isRD(l)?'theo phòng':num(l.qtyPerRoom),isRD(l)?conceptRooms(l).length+' phòng':isStaff(l)?staffOf(l)+' người':l.scope==='shared'?'—':num(l.roomsCount),num(l.spare)||'',need(l),num(l.onHand)||'',buyQty(l),num(l.price)||null,cost(l)||null,firstLine(l.supplier),link?{text:'Mở link',hyperlink:link}:'',ST[status(l)],l.note||''];
+        row.height=82;row.eachCell({includeEmpty:true},(c,ci)=>{if(ci>H.length)return;c.border=border;c.alignment={vertical:'middle',wrapText:true,horizontal:[1,5,6,7,8,9,10,11].includes(ci)?'center':undefined}});
+        row.getCell(12).numFmt='#,##0';row.getCell(13).numFmt='#,##0';if(link)row.getCell(15).font={color:{argb:'FF1F5C48'},underline:true};
+        const im=imgs[i];if(im){const id=wb.addImage({buffer:im.buf,extension:'jpeg'});const sc=100/Math.max(im.w,im.h);
+          ws.addImage(id,{tl:{col:1.08,row:rn-1+0.06},ext:{width:Math.round(im.w*sc),height:Math.round(im.h*sc)},editAs:'oneCell'})}
+        else{row.getCell(2).value='(chưa có ảnh)';noImg++}
+        rn++})});
+    const tr=ws.getRow(rn);tr.getCell(3).value='TỔNG DỰ TOÁN (phần cần mua)';tr.getCell(13).value=total;tr.font={bold:true};tr.getCell(13).numFmt='#,##0';
+    for(let ci=1;ci<=H.length;ci++){const c=tr.getCell(ci);c.border=border;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCEBE3'}}}
+    const buf=await wb.xlsx.writeBuffer();
+    const ok=await saveFile(`${cons?"Do-tieu-hao":"Du-toan"}-${rk(p.name).slice(2)}-${today.replace(/\//g,'-')}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Bảng dự toán',ls.map(l=>[groupOf(l),l.name,need(l),buyQty(l),num(l.price),cost(l)].join('\t')).join('\n'));
+    if(ok)toast(noImg?`Đã lưu bảng dự toán. ${noImg} món chưa có ảnh, nên bổ sung trong Danh mục đồ`:'Đã lưu bảng dự toán kèm ảnh')}
+  catch(e){console.error(e);toast('Không tạo được file Excel, chuyển sang tải CSV');return exportCsv(p,cons)}}
+async function exportCsv(p,cons){const ls=projLines(p.id).filter(l=>need(l)>0&&!!cons===isCons(l));
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Khu vực','Món','Đơn vị','SL/phòng (Công cụ vệ sinh: SL/người dọn)','Số phòng / Số NV dọn dẹp','Dự phòng','Cần có','Có sẵn','Cần mua','Đơn giá','Thành tiền','Đã đặt','Đã về','Trạng thái','Nơi đặt','Mã đơn','Ghi chú']]
+    .concat(ls.map(l=>[groupOf(l),l.name,l.unit,isRD(l)?'theo phòng':l.qtyPerRoom,isRD(l)?conceptRooms(l).length+' phòng':isStaff(l)?staffOf(l)+' NV dọn dẹp':l.scope==='shared'?'':l.roomsCount,l.spare,need(l),num(l.onHand),buyQty(l),num(l.price),cost(l),num(l.ordered),num(l.received),ST[status(l)],firstLine(l.supplier),l.orderRef,l.note]));
+  rows.push(['','TỔNG','','','','','','','','',ls.reduce((s,l)=>s+cost(l),0)]);
+  const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const name=`${cons?"Do-tieu-hao":"Du-toan"}-${rk(p.name).slice(2)}.csv`;
+  if(S.downloads){try{await S.downloads.save({filename:name,data:new Blob([csv],{type:'text/csv'})});return}catch(e){if(e&&e.code==='declined')return}}
+  openText('Bảng dự toán (CSV)',csv.slice(1))}
+
+/* ---------- decor concepts ---------- */
+const cImgs=c=>c?(c.images&&c.images.length?c.images:(c.image?[c.image]:[])):[];
+const cDetailTxt=it=>[it.color&&'Màu: '+it.color,it.size&&'Kích thước: '+it.size,it.pos&&'Vị trí: '+it.pos,it.note].filter(Boolean).join(' · ');
+function cDetail(cs,cid){const t=cs.map(c=>{const it=itemOf(c,cid);return it&&num(it.qty)>0?cDetailTxt(it):''}).filter(Boolean).join(' | ');
+  return t?`<div class="tiny" style="color:var(--wait)">${esc(t)}</div>`:''}
+/* ---------- decor per room: each room = concepts (sets) + single items; copy one room's decor to others ---------- */
+function decorHint(p){if(!(p.rooms||[]).length)return'';
+  if(!rdOn(p))return `<div class="tools"><span class="tiny muted">Decor đang tính chung cho mọi phòng. Muốn ghép decor riêng từng phòng (concept + món lẻ, nhân bản cho phòng khác): mở tab <a href="#p-${p.id}-decor">Decor phòng</a>.</span></div>`;
+  const rooms=p.rooms||[];const done=rooms.filter(r=>rdParts(p,r)>0).length;
+  return `<div class="tools"><span class="tiny muted num">Decor tính theo từng phòng: <b>${done}/${rooms.length}</b> phòng đã có decor. Sửa ở tab <a href="#p-${p.id}-decor">Decor phòng</a>.</span></div>`}
+function viewDecor(p){const rooms=p.rooms||[];
+  if(!rooms.length)return '<div class="empty">Dự án chưa có phòng nào. Bấm “Sửa thông tin” để nhập danh sách phòng.</div>';
+  if(!rdOn(p)){const std=projLines(p.id).filter(l=>l.scope==='decor'&&need(l)>0);
+    return `${roNotice()}<section class="sup" style="padding:16px;display:flex;flex-direction:column;gap:10px"><h2>Decor theo từng phòng</h2>
+      <p class="tiny" style="margin:0">Ghép decor cho từng phòng từ <b>concept</b> (bộ nhiều món, VD: đầu giường Vintage gồm kệ gỗ, tranh, cây) và <b>món lẻ</b> (gương, đèn…), rồi nhân bản sang các phòng giống nhau. Dự toán, đặt hàng và kiểm phòng sẽ tính decor đúng từng phòng.</p>
+      ${std.length?`<p class="tiny muted" style="margin:0">Hiện decor đang tính chung cho mọi phòng: ${esc(std.map(l=>l.name+' ×'+num(l.qtyPerRoom)).join(', '))}. Sau khi bắt đầu, decor chỉ tính cho phòng nào có chọn.</p>`:''}
+      <div class="tools edit-only">${std.length?'<button class="btn pri" data-act="rd-start" data-v="copy">Bắt đầu: mọi phòng lấy decor chung hiện tại, rồi sửa từng phòng</button>':''}<button class="btn${std.length?'':' pri'}" data-act="rd-start" data-v="empty">Bắt đầu với phòng trống</button></div></section>`}
+  if(!S.droom||!rooms.includes(S.droom))S.droom=rooms[0];
+  const done=rooms.filter(r=>rdParts(p,r)>0).length;const tot=rooms.reduce((a,r)=>a+roomDecorCost(p,r),0);
+  const G=rdGroups(p);const gb=g=>g?`<span class="dg" style="--dg:${g.color}" title="Nhóm ${g.L}: decor giống ${g.rooms.length} phòng">${g.L}</span>`:'';
+  const chips=rooms.map(r=>{const n=rdParts(p,r);const g=G.by[r];return `<button class="room" data-act="rd-room" data-v="${esc(r)}" aria-pressed="${S.droom===r}" style="${g?'border-left:4px solid '+g.color:''}"><b>${esc(r)} ${gb(g)}</b><span class="tiny ${n?'':'muted'} num">${n?n+' phần · '+short(roomDecorCost(p,r)):'Chưa có decor'}</span></button>`}).join('');
+  const r=S.droom;const d=rdOf(p,r);const cs=conceptsOf(p,r);
+  const setRows=cs.map(c=>{const its=cItems(c);const im=cImgs(c)[0];const off=offOf(p,r,c.id);const inRoom=its.reduce((a,x)=>a+(off.includes(x.c.id)?0:x.qty*num(x.c.price)),0);
+    return `<div class="crow"><div class="namecell" style="min-width:0;align-items:flex-start">${im?`<a href="${blob(im)}" target="_blank" rel="noopener"><img class="thumb" src="${blob(im)}" alt="" style="width:56px;height:56px"></a>`:'<span class="thumb" style="width:56px;height:56px"></span>'}
+      <div style="min-width:0"><div><span class="pill s-waiting">Concept</span> <b>${esc(c.name)}</b> <span class="tiny muted">${esc(areaOf(c))}</span></div><div class="chips" style="margin-top:6px">${its.map(x=>{const o=off.includes(x.c.id);return `<button class="chip edit-only" data-act="rd-off" data-set="${esc(c.id)}" data-id="${esc(x.c.id)}" aria-pressed="false" title="${o?'Bấm để lấy lại món này cho phòng':'Bấm để bỏ món này khỏi phòng (concept gốc không đổi)'}" style="${o?'text-decoration:line-through;opacity:.6':''}">${o?'+ ':'✕ '}${esc(x.c.name)} ×${x.qty}</button>`}).join('')||'<span class="tiny muted">Chưa có món</span>'}</div>
+        <div class="tiny muted ro-only">${esc(its.filter(x=>!off.includes(x.c.id)).map(x=>x.c.name+' ×'+x.qty).join(', '))}</div>${off.length?`<div class="tiny" style="color:var(--warn)">Phòng này bỏ ${off.length} món của concept</div>`:''}</div></div>
+      <div class="qrow"><span class="num qsum">${vnd(inRoom)}</span><button class="btn sm ghost edit-only" data-act="rd-rm-set" data-id="${esc(c.id)}" aria-label="Bỏ concept ${esc(c.name)}">Bỏ</button></div></div>`}).join('');
+  const itemRows=Object.entries(d.items||{}).filter(([k,q])=>num(q)>0).map(([cid,q])=>{const c=S.catalog.find(x=>x.id===cid)||{name:'(món đã xoá khỏi danh mục)'};
+    return `<div class="crow"><div class="namecell" style="min-width:0">${c.image?`<img class="thumb" src="${blob(c.image)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<div style="min-width:0"><div><span class="pill s-todo">Món lẻ</span> <b>${esc(c.name)}</b></div><div class="tiny muted num">${num(c.price)?vnd(c.price):'chưa có giá'} / ${esc(c.unit||'cái')}${c.spec?' · '+esc(specTxt(c.spec)):''}</div></div></div>
+      <div class="qrow"><input class="cell-inp" id="rd-q-${esc(cid)}" data-rd-qty="${esc(cid)}" value="${num(q)}" inputmode="decimal" aria-label="Số lượng ${esc(c.name)}" ${S.canWrite?'':'disabled'}><span class="tiny muted">${esc(c.unit||'cái')}</span><span class="num qsum">${vnd(num(q)*num(c.price))}</span><button class="btn sm ghost edit-only" data-act="rd-rm-item" data-id="${esc(cid)}" aria-label="Bỏ ${esc(c.name)}">Bỏ</button></div></div>`}).join('');
+  const decorCat=S.catalog.filter(c=>(c.scope||'room')==='decor'&&!num((d.items||{})[c.id])).sort(gsortCat);
+  return `${roNotice()}<div class="tools"><span class="tiny muted num"><b>${done}/${rooms.length}</b> phòng đã có decor · tổng decor ${vnd(tot)}</span><span class="sp"></span><button class="btn sm pri edit-only" data-act="rd-bulk">Một món cho nhiều phòng…</button><a class="btn sm" href="#decor-concept">Quản lý concept</a></div>
+    <div class="rooms">${chips}</div>
+    ${G.list.length?`<details class="dgsum" open><summary class="tiny"><b>Phòng có decor giống nhau</b> · ${G.list.length} nhóm${(()=>{const u=rooms.filter(x=>rdParts(p,x)>0&&!G.by[x]).length;return u?' · '+u+' phòng decor riêng':''})()}</summary>
+      ${G.list.map(g=>{const r0=g.rooms[0];const d0=rdOf(p,r0);const nm=[...conceptsOf(p,r0).map(c=>c.name+(offOf(p,r0,c.id).length?' (bỏ '+offOf(p,r0,c.id).length+' món)':'')),...Object.entries(d0.items||{}).filter(([k,q])=>num(q)>0).map(([k,q])=>((S.catalog.find(x=>x.id===k)||{}).name||'?')+' ×'+num(q))].join(', ');
+        return `<div class="dgrow">${gb(g)}<span class="tiny num"><b>${g.rooms.length} phòng</b>: ${g.rooms.map(x=>`<button class="lnk" data-act="rd-room" data-v="${esc(x)}">${esc(x)}</button>`).join(', ')}</span><span class="tiny muted">${esc(nm)} · ${short(roomDecorCost(p,r0))}/phòng</span></div>`}).join('')}</details>`:''}
+    <section class="sup"><div class="sup-h"><h2>${esc(r)} ${gb(G.by[r])}</h2><span class="muted tiny num">decor ${vnd(roomDecorCost(p,r))}</span>
+      ${rdParts(p,r)?`<button class="btn sm pri edit-only" data-act="rd-copy">Nhân bản sang phòng khác…</button><button class="btn sm ghost edit-only" data-act="rd-clear">Xoá decor phòng này</button>`:''}</div>
+      ${G.by[r]?`<div class="crow tiny" style="color:${G.by[r].color}">Decor giống hệt: ${esc(G.by[r].rooms.filter(x=>x!==r).join(', '))}. Sửa phòng này thì phòng đó không đổi theo (dùng “Một món cho nhiều phòng…” để sửa cả nhóm).</div>`:(rdParts(p,r)?'<div class="crow tiny muted">Decor phòng này không giống phòng nào khác.</div>':'')}
+      ${setRows+itemRows||'<div class="crow muted tiny">Phòng này chưa có decor. Thêm concept hoặc món lẻ ở dưới, hoặc nhân bản từ một phòng đã làm.</div>'}
+      <div class="tools edit-only" style="padding:12px 14px;border-top:1px solid var(--line)">
+        <select class="inp" id="rd-add-set" style="width:auto;max-width:300px" aria-label="Thêm concept vào phòng"><option value="">+ Thêm concept…</option>${S.concepts.filter(c=>!(d.sets||[]).includes(c.id)).sort((a,b)=>areaOf(a).localeCompare(areaOf(b),'vi')||String(a.name).localeCompare(String(b.name),'vi')).map(c=>`<option value="${esc(c.id)}">${esc(areaOf(c))} · ${esc(c.name)} (${vnd(cPerRoom(c))})</option>`).join('')}</select>
+        <select class="inp" id="rd-add-item" style="width:auto;max-width:300px" aria-label="Thêm món lẻ vào phòng"><option value="">+ Thêm món lẻ…</option>${decorCat.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${num(c.price)?' ('+vnd(c.price)+')':''}</option>`).join('')}</select>
+        <span class="tiny muted">Món lẻ chưa có? Thêm ở <a href="#danh-muc">Danh mục đồ</a>, khu vực Decor. Concept mới tạo ở <a href="#decor-concept">Concept decor</a>.</span></div></section>`}
+// db update() merges nested maps, so a key left out is NOT removed: write removed items as 0 and removed exclusions as []
+async function setRoomDecor(p,patch,extra){const prev=p.roomDecor||{};
+  for(const [k,v] of Object.entries(patch)){const o=prev[k];if(!o)continue;v.items={...(v.items||{})};v.off={...(v.off||{})};
+    Object.keys(o.items||{}).forEach(c=>{if(!(c in v.items))v.items[c]=0});Object.keys(o.off||{}).forEach(c=>{if(!(c in v.off))v.off[c]=[]})}
+  const rd={...prev,...patch};p.roomDecor=rd;if(extra)Object.assign(p,extra);render();
+  try{await S.db.doc('projects/'+p.id).update({roomDecor:rd,...(extra||{}),...stamp()});const n=await ensureRoomDecorLines(p.id);if(n)toast(`Thêm ${n} món decor mới vào dự toán`);return true}catch(e){fail(e);return false}}
+// every decor item used by any room must exist as a line in the project
+async function ensureRoomDecorLines(pid,pp){const p=pp||S.projects.find(x=>x.id===pid);if(!p)return 0;const used=new Set();
+  (p.rooms||[]).forEach(r=>{conceptsOf(p,r).forEach(c=>Object.keys(c.items||{}).forEach(k=>{if(cQty(c,k)>0)used.add(k)}));Object.entries(rdOf(p,r).items||{}).forEach(([k,q])=>{if(num(q)>0)used.add(k)})});
+  const ls=S.lines[pid]||[];let n=0;
+  for(const cid of used){if(ls.find(x=>x.id===cid))continue;const cat=S.catalog.find(x=>x.id===cid);if(!cat)continue;
+    await S.db.doc(`projects/${pid}/lines/${cid}`).set({...lineFromCat(cat,p,num(cat.order)||2500),scope:'decor',group:'Decor'});n++}
+  return n}
+function openCopyDecor(p,from){const rooms=(p.rooms||[]).filter(r=>r!==from);const src=rdOf(p,from);
+  dlg(`<form class="dlg" id="rdc-form"><div class="dlg-h"><h2>Nhân bản decor ${esc(from)}</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b dlg-scroll"><p class="tiny" style="margin:0 0 8px">Decor của các phòng được chọn sẽ được <b>thay bằng</b> decor của ${esc(from)}: ${esc([...conceptsOf(p,from).map(c=>c.name),...Object.entries(src.items||{}).filter(([k,q])=>num(q)>0).map(([k,q])=>((S.catalog.find(x=>x.id===k)||{}).name||'?')+' ×'+num(q))].join(', '))} (${vnd(roomDecorCost(p,from))}/phòng).</p>
+  <div class="tools" style="margin-bottom:8px"><button type="button" class="btn sm" id="rdc-empty">Chọn phòng chưa có decor</button><button type="button" class="btn sm" id="rdc-all">Chọn tất cả</button><button type="button" class="btn sm ghost" id="rdc-none">Bỏ chọn</button></div>
+  <div class="checklist" style="max-height:none">${rooms.map(r=>`<label><input type="checkbox" name="rdc" value="${esc(r)}"> <b>${esc(r)}</b> <span class="muted tiny">${rdParts(p,r)?rdParts(p,r)+' phần · '+vnd(roomDecorCost(p,r))+' (sẽ bị thay)':'chưa có decor'}</span></label>`).join('')}</div></div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri">Nhân bản</button></div></form>`);
+  const boxes=()=>[...document.querySelectorAll('input[name=rdc]')];
+  $('#rdc-empty').onclick=()=>boxes().forEach(b=>b.checked=!rdParts(p,b.value));$('#rdc-all').onclick=()=>boxes().forEach(b=>b.checked=true);$('#rdc-none').onclick=()=>boxes().forEach(b=>b.checked=false);
+  $('#rdc-form').onsubmit=async ev=>{ev.preventDefault();const sel=boxes().filter(b=>b.checked).map(b=>b.value);if(!sel.length)return toast('Chưa chọn phòng nào');
+    const patch={};sel.forEach(r=>patch[rk(r)]={sets:[...(src.sets||[])],items:{...(src.items||{})},off:JSON.parse(JSON.stringify(src.off||{}))});
+    $('#dlg').close();if(await setRoomDecor(p,patch))toast(`Đã nhân bản decor ${from} sang ${sel.length} phòng`)}}
+// one concept or single item → many rooms at once (adds to / removes from each room, the rest of the room stays)
+function openBulkDecor(p){const rooms=p.rooms||[];
+  const cs=S.concepts.slice().sort((a,b)=>areaOf(a).localeCompare(areaOf(b),'vi')||String(a.name).localeCompare(String(b.name),'vi'));
+  const its=S.catalog.filter(c=>(c.scope||'room')==='decor').sort(gsortCat);
+  dlg(`<form class="dlg" id="rdb-form"><div class="dlg-h"><h2>Một món cho nhiều phòng</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b dlg-scroll"><div class="dlg-grid">
+    <div class="field full"><label for="rdb-what">Concept hoặc món lẻ</label><select class="inp" id="rdb-what" required><option value="">Chọn…</option>
+      ${cs.length?`<optgroup label="Concept">${cs.map(c=>`<option value="k:${esc(c.id)}">${esc(areaOf(c))} · ${esc(c.name)} (${vnd(cPerRoom(c))})</option>`).join('')}</optgroup>`:''}
+      ${its.length?`<optgroup label="Món lẻ">${its.map(c=>`<option value="i:${esc(c.id)}">${esc(c.name)}${num(c.price)?' ('+vnd(c.price)+')':''}</option>`).join('')}</optgroup>`:''}</select></div>
+    <div class="field"><label for="rdb-mode">Làm gì</label><select class="inp" id="rdb-mode"><option value="add">Thêm vào các phòng đã chọn</option><option value="rm">Bỏ khỏi các phòng đã chọn</option></select></div>
+    <div class="field" id="rdb-qf"><label for="rdb-qty">Số lượng mỗi phòng</label><input class="inp num" id="rdb-qty" inputmode="decimal" value="1"></div>
+  </div>
+  <div class="tools" style="margin:12px 0 8px"><button type="button" class="btn sm" id="rdb-all">Chọn tất cả</button><button type="button" class="btn sm" id="rdb-empty">Chọn phòng chưa có decor</button><button type="button" class="btn sm" id="rdb-has">Chọn phòng đang có món này</button><button type="button" class="btn sm ghost" id="rdb-none">Bỏ chọn</button></div>
+  <div class="checklist" style="max-height:none" id="rdb-rooms"></div></div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri" id="rdb-go">Áp dụng</button></div></form>`);
+  const what=()=>$('#rdb-what').value;const has=r=>{const v=what();if(!v)return false;const id=v.slice(2);return v[0]==='k'?(rdOf(p,r).sets||[]).includes(id):num((rdOf(p,r).items||{})[id])>0};
+  const boxes=()=>[...document.querySelectorAll('input[name=rdb]')];
+  const draw=()=>{const on=new Set(boxes().filter(b=>b.checked).map(b=>b.value));const v=what();const id=v.slice(2);
+    $('#rdb-qf').hidden=v[0]!=='i'||$('#rdb-mode').value==='rm';
+    $('#rdb-rooms').innerHTML=rooms.map(r=>`<label><input type="checkbox" name="rdb" value="${esc(r)}" ${on.has(r)?'checked':''}> <b>${esc(r)}</b> <span class="muted tiny">${has(r)?(v[0]==='i'?'đang có ×'+num((rdOf(p,r).items||{})[id]):'đang có concept này'):rdParts(p,r)?rdParts(p,r)+' phần decor':'chưa có decor'}</span></label>`).join('')};
+  draw();$('#rdb-what').onchange=draw;$('#rdb-mode').onchange=draw;
+  $('#rdb-all').onclick=()=>boxes().forEach(b=>b.checked=true);$('#rdb-none').onclick=()=>boxes().forEach(b=>b.checked=false);
+  $('#rdb-empty').onclick=()=>boxes().forEach(b=>b.checked=!rdParts(p,b.value));$('#rdb-has').onclick=()=>boxes().forEach(b=>b.checked=has(b.value));
+  $('#rdb-form').onsubmit=async ev=>{ev.preventDefault();const v=what();if(!v)return toast('Chọn concept hoặc món lẻ trước');const id=v.slice(2),isK=v[0]==='k',rm=$('#rdb-mode').value==='rm';
+    const q=Math.max(0,num($('#rdb-qty').value));if(!isK&&!rm&&!q)return toast('Nhập số lượng mỗi phòng');
+    const sel=boxes().filter(b=>b.checked).map(b=>b.value);if(!sel.length)return toast('Chưa chọn phòng nào');
+    const patch={};sel.forEach(r=>{const d=rdOf(p,r);const sets=(d.sets||[]).filter(x=>x!==id);const items={...(d.items||{})};const off={...(d.off||{})};
+      if(isK){if(!rm)sets.push(id);else delete off[id];patch[rk(r)]={...d,sets:isK?sets:[...(d.sets||[])],items,off}}
+      else{if(rm)delete items[id];else items[id]=q;patch[rk(r)]={...d,sets:[...(d.sets||[])],items,off}}});
+    const name=isK?(S.concepts.find(c=>c.id===id)||{}).name:(S.catalog.find(c=>c.id===id)||{}).name;
+    $('#dlg').close();if(await setRoomDecor(p,patch))toast(`${rm?'Đã bỏ':'Đã thêm'} ${name||'món'} ${rm?'khỏi':'cho'} ${sel.length} phòng`)}}
+function conceptUse(id){const out=[];S.projects.forEach(p=>{if(!rdOn(p))return;const n=(p.rooms||[]).filter(r=>(rdOf(p,r).sets||[]).includes(id)).length;if(n)out.push(p.name+': '+n+' phòng')});return out}
+function conceptCard(c){const its=cItems(c);const u=conceptUse(c.id);const im=cImgs(c);
+  return `<article class="concept"><button class="ph" data-act="edit-concept" data-id="${esc(c.id)}" aria-label="Mở concept ${esc(c.name)}">${im[0]?`<img src="${blob(im[0])}" alt="Ảnh mẫu ${esc(c.name)}" loading="lazy">`:'Chưa có ảnh mẫu'}</button>
+    ${im.length>1?`<div class="cgal" style="padding:8px 14px 0;border:0">${im.slice(1).map(id=>`<a href="${blob(id)}" target="_blank" rel="noopener"><img src="${blob(id)}" alt="" loading="lazy" style="height:56px"></a>`).join('')}</div>`:''}
+    <div class="bd"><div class="head" style="align-items:flex-start;flex-wrap:nowrap"><div><span class="eyebrow">${esc(areaOf(c))}</span><h2>${esc(c.name)}</h2><div class="tiny muted num">${its.length} món · ${vnd(cPerRoom(c))} / phòng</div></div><button class="btn sm edit-only" data-act="edit-concept" data-id="${esc(c.id)}">Sửa</button></div>
+    ${c.desc?`<p class="tiny" style="margin:0;white-space:pre-line">${esc(c.desc)}</p>`:''}
+    <div class="citems">${its.map(x=>`<div class="namecell" style="min-width:0;align-items:flex-start">${(im=>im?`<a href="${blob(im)}" target="_blank" rel="noopener"><img class="thumb" src="${blob(im)}" alt="" loading="lazy" style="width:48px;height:48px"></a>`:'<span class="thumb"></span>')(x.it.img||x.c.image)}<div style="min-width:0"><div>${esc(x.c.name)} <b class="num">× ${x.qty}</b> <span class="tiny muted">${esc(x.c.unit||'cái')}</span></div>
+      ${cDetailTxt(x.it)?`<div class="tiny" style="color:var(--wait)">${esc(cDetailTxt(x.it))}</div>`:''}
+      <div class="tiny muted num">${num(x.c.price)?vnd(x.c.price):'<span style="color:var(--warn)">chưa có giá</span>'}${x.c.supplier?' · '+esc(firstLine(x.c.supplier)):''}</div></div></div>`).join('')||'<span class="tiny muted">Chưa có món nào, bấm Sửa để thêm.</span>'}</div>
+    <div class="tiny muted">${u.length?'Đang dùng: '+esc(u.join(' · ')):'Chưa phòng nào dùng'}</div></div></article>`}
+function conceptsBody(){
+  const by=a=>S.concepts.filter(c=>areaOf(c)===a).sort((x,y)=>num(x.order)-num(y.order)||String(x.name).localeCompare(String(y.name),'vi'));
+  const secs=AREAS.map(a=>{const cs=by(a);return cs.length?`<section style="display:flex;flex-direction:column;gap:12px"><h2>${esc(a)} <span class="muted tiny">· ${cs.length} concept</span></h2><div class="kgrid">${cs.map(conceptCard).join('')}</div></section>`:''}).join('');
+  return !S.loaded.concepts?'<div class="empty">Đang tải…</div>':secs||'<div class="empty"><b>Chưa có concept nào</b><span>Bấm “Tạo concept”, đặt tên (VD: Đầu giường Vintage), thêm ảnh mẫu và từng món đồ decor với màu, kích thước, vị trí đặt.</span></div>'}
+// the decor section: its own item library (catalog items with scope decor) and the concepts built from them
+function viewDecorLib(tab){const items=S.catalog.filter(c=>(c.scope||'room')==='decor');
+  const tabs=`<nav class="tabs" aria-label="Phần decor"><a href="#decor" ${tab==='items'?'aria-current="page"':''}>Đồ decor (${items.length})</a><a href="#decor-concept" ${tab==='concept'?'aria-current="page"':''}>Concept (${S.concepts.length})</a></nav>`;
+  const head=`<div class="head"><div><div class="eyebrow">Phần riêng cho decor</div><h1>Decor</h1>
+      <p class="sub">Kho đồ decor (tranh, kệ, đèn, gương, cây…) và các concept ghép từ những món này. Dự án lấy decor từ đây: ở tab Decor phòng của dự án, ghép concept và đồ decor lẻ cho từng phòng; dự toán, đặt hàng, kiểm phòng tự tính theo.</p></div>
+    ${tab==='items'?'<button class="btn pri edit-only" data-act="new-decor">+ Thêm đồ decor</button>':'<button class="btn pri edit-only" data-act="new-concept">+ Tạo concept</button>'}</div>`;
+  if(tab==='concept')return head+tabs+conceptsBody();
+  const q=fold(S.decQ).trim();
+  const list=items.filter(c=>!q||q.split(/\s+/).every(w=>fold([c.name,c.spec,c.supplier,c.brand,c.variant,c.sku].join(' ')).includes(w))).sort(gsortCat);
+  const used=id=>S.concepts.filter(k=>cQty(k,id)>0).map(k=>k.name);
+  return head+tabs+`<div class="tools"><input class="inp" id="dec-q" type="search" enterkeyhint="search" placeholder="Tìm đồ decor…" value="${esc(S.decQ)}" style="max-width:300px" aria-label="Tìm đồ decor">${q?`<span class="tiny muted num">${list.length} món khớp</span>`:''}</div>
+    ${!S.loaded.catalog?'<div class="empty">Đang tải…</div>':list.length?`<div class="cgrid">${list.map(c=>{const u=used(c.id);return `<button class="ccard" data-act="edit-item" data-id="${esc(c.id)}">
+      <div class="ph">${c.image?`<img src="${blob(c.image)}" alt="${esc(c.name)}" loading="lazy">`:'Chưa có ảnh'}</div>
+      <div class="bd"><span class="nm">${esc(c.name)}</span>${reqBadge(c)||linkBadge(c)?`<span>${reqBadge(c)}${linkBadge(c)}</span>`:''}
+      <span class="num"><span class="pr">${num(c.price)?vnd(c.price):'Chưa có giá'}</span> <span class="tiny muted">/ ${esc(c.unit||'cái')}</span></span>
+      ${c.spec||c.variant?`<span class="tiny muted">${esc([specTxt(c.spec),c.variant].filter(Boolean).join(' · '))}</span>`:''}
+      <span class="tiny muted">${esc([firstLine(c.supplier),c.brand].filter(Boolean).join(' · ')||'Chưa ghi nơi đặt')}</span>
+      ${u.length?`<span class="tiny" style="color:var(--wait)">Trong concept: ${esc(u.join(', '))}</span>`:''}</div></button>`}).join('')}</div>`:
+      `<div class="empty"><b>${q?'Không có đồ decor nào khớp':'Chưa có đồ decor nào'}</b><span>Bấm “Thêm đồ decor” để nhập tranh, kệ, đèn… kèm ảnh, giá, nơi đặt.</span></div>`}`}
+function openConceptDialog(c){const isNew=!c;
+  const items={};Object.keys((c&&c.items)||{}).forEach(k=>{const it=itemOf(c,k);if(it)items[k]={qty:num(it.qty)||0,color:it.color||'',size:it.size||'',pos:it.pos||'',note:it.note||'',img:it.img||''}});
+  S.cd={id:c?c.id:nid('k'),images:cImgs(c).slice(),items,order:Object.keys(items)};
+  dlg(`<form class="dlg" id="concept-form"><div class="dlg-h"><h2>${isNew?'Tạo concept decor':esc(c.name)}</h2><button type="button" class="btn ghost" data-act="close">Đóng</button></div>
+  <div class="dlg-b dlg-scroll"><fieldset class="dlg-grid" ${S.canWrite?'':'disabled'}>
+    <div class="field"><label for="cd-area">Khu vực (để phân loại)</label><select class="inp" id="cd-area">${AREAS.map(a=>`<option ${areaOf(c||{area:'Đầu giường'})===a?'selected':''}>${a}</option>`).join('')}</select></div>
+    <div class="field"><label for="cd-name">Tên concept</label><input class="inp" id="cd-name" required value="${esc(c?c.name:'')}" placeholder="VD: Đầu giường Vintage gỗ"></div>
+    <div class="field full"><label for="cd-desc">Mô tả, cách bày (không bắt buộc)</label><textarea class="inp" id="cd-desc" rows="2" placeholder="VD: tranh treo giữa đầu giường cách mép 30cm, đèn đặt bên trái">${esc((c&&c.desc)||'')}</textarea></div>
+    <div class="field full" id="cd-drop"><span class="tiny muted" style="font-weight:600">Ảnh mẫu (ảnh đầu tiên là ảnh bìa; thêm ảnh chụp gần từng món, góc bày)</span>
+      <div class="cgal" id="cd-imgs" style="padding:6px 0;border:0"></div>
+      ${S.assets?`<div class="tools"><label class="btn sm" for="cd-file">+ Thêm ảnh</label><input type="file" id="cd-file" accept="image/*" multiple hidden><span class="tiny muted">hoặc dán ảnh (Ctrl+V / ⌘V), kéo thả vào đây</span></div>`:'<span class="tiny muted">Tài khoản này chưa tải ảnh lên được.</span>'}
+      <span class="tiny" id="cd-up"></span></div>
+    <div class="field full"><label>Danh sách đồ trong concept</label><div id="cd-items" style="display:flex;flex-direction:column;gap:8px"></div><span class="tiny num" id="cd-sum"></span></div>
+    <div class="field full"><label for="cd-pick">Thêm món có sẵn trong danh mục</label><select class="inp" id="cd-pick"></select></div>
+    <div class="full" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:10px 12px;border:1px dashed var(--line);border-radius:8px">
+      <div class="field"><label for="cd-nname">Hoặc tạo món decor mới</label><input class="inp" id="cd-nname" placeholder="VD: Tranh canvas hoa"></div>
+      <div class="field"><label for="cd-nprice">Đơn giá</label><input class="inp" id="cd-nprice" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label for="cd-nunit">Đơn vị</label><input class="inp" id="cd-nunit" value="cái"></div>
+      <button type="button" class="btn" id="cd-nadd">+ Thêm</button></div>
+    <p class="full tiny muted" style="margin:0">Món mới được lưu vào Danh mục đồ (nhóm Decor, SL chuẩn 0 nên không tự vào dự án mới). Ảnh sản phẩm, link, nơi đặt của món bổ sung ở Danh mục đồ.</p>
+  </fieldset></div>
+  <div class="dlg-f edit-only">${isNew?'':'<button type="button" class="btn ghost" id="cd-del">Xoá concept</button><span class="sp"></span>'}<button type="button" class="btn" data-act="close">Huỷ</button><button class="btn pri" id="cd-save">${isNew?'Tạo concept':'Lưu'}</button></div></form>`);
+  drawCdImgs();drawCdItems();
+  const box=$('#cd-items');
+  box.addEventListener('input',ev=>{const t=ev.target;const id=t.dataset.cdId,f=t.dataset.cdF;if(!id||!f||!S.cd.items[id])return;S.cd.items[id][f]=f==='qty'?Math.max(0,num(t.value)):t.value;if(f==='qty')drawCdSum()});
+  const itemImg=async(id,f)=>{if(!f||!/^image\//.test(f.type)||!S.assets||!S.cd.items[id])return;const u=$('#cd-'+id+'-up');if(u)u.textContent='Đang tải ảnh…';
+    try{const res=await upImage(f);S.cd.items[id].img=res.id;drawCdItems();toast('Đã thêm ảnh món, bấm Lưu để giữ')}catch(err){if(u)u.textContent=upErr(err)}};
+  box.addEventListener('change',ev=>{const id=ev.target.dataset.cdImg;if(id)itemImg(id,ev.target.files[0])});
+  box.addEventListener('dragover',ev=>{if(ev.target.closest('[data-cd-card]'))ev.preventDefault()});
+  box.addEventListener('drop',ev=>{const c=ev.target.closest('[data-cd-card]');if(!c)return;ev.preventDefault();ev.stopPropagation();itemImg(c.dataset.cdCard,ev.dataTransfer.files[0])});
+  box.addEventListener('click',ev=>{const r=ev.target.closest('[data-cd-img-rm]');if(r){S.cd.items[r.dataset.cdImgRm].img='';drawCdItems();return}});
+  box.addEventListener('click',ev=>{const b=ev.target.closest('[data-cd-rm]');if(!b)return;delete S.cd.items[b.dataset.cdRm];S.cd.order=S.cd.order.filter(x=>x!==b.dataset.cdRm);drawCdItems()});
+  $('#cd-imgs').addEventListener('click',ev=>{const b=ev.target.closest('[data-img-rm],[data-img-first]');if(!b)return;const i=+(b.dataset.imgRm??b.dataset.imgFirst);
+    if(b.dataset.imgRm!=null)S.cd.images.splice(i,1);else S.cd.images.unshift(S.cd.images.splice(i,1)[0]);drawCdImgs()});
+  $('#cd-pick').onchange=ev=>{const id=ev.target.value;if(!id)return;addCdItem(id);ev.target.value=''};
+  const take=async f=>{if(!f||!/^image\//.test(f.type)||!S.assets)return;$('#cd-up').textContent='Đang tải ảnh…';
+    try{const res=await upImage(f);S.cd.images.push(res.id);drawCdImgs();$('#cd-up').textContent='Đã tải ảnh, bấm Lưu để giữ'}catch(err){$('#cd-up').textContent=upErr(err)}};
+  S.takeConceptImage=take;
+  if($('#cd-file'))$('#cd-file').onchange=async ev=>{for(const f of ev.target.files)await take(f);ev.target.value=''};
+  const dz=$('#cd-drop');dz.ondragover=ev=>{ev.preventDefault();dz.classList.add('drag')};dz.ondragleave=()=>dz.classList.remove('drag');dz.ondrop=async ev=>{ev.preventDefault();dz.classList.remove('drag');for(const f of ev.dataTransfer.files)await take(f)};
+  const addNew=async()=>{const name=$('#cd-nname').value.trim();if(!name)return $('#cd-nname').focus();const btn=$('#cd-nadd');btn.disabled=true;
+    const id=nid('c');const data={name,group:'Decor',scope:'decor',unit:$('#cd-nunit').value.trim()||'cái',qty:0,price:num($('#cd-nprice').value),supplier:'',link:'',variant:'',link2:'',brand:'',sku:'',spec:'',note:'Món decor theo concept',image:'',imgReq:null,linkCheckedAt:null,linkCheckedBy:'',linkIssue:null,order:2100+(Date.now()%1000),...stamp()};
+    try{await S.db.doc('catalog/'+id).set(data);if(!S.catalog.find(x=>x.id===id))S.catalog.push({id,...data});addCdItem(id);
+      $('#cd-nname').value='';$('#cd-nprice').value='';toast('Đã thêm '+name+' vào danh mục và concept')}catch(err){fail(err)}btn.disabled=false};
+  $('#cd-nadd').onclick=addNew;$('#cd-nname').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();addNew()}};
+  if(!isNew)$('#cd-del').onclick=async ev=>{const b=ev.target;const u=conceptUse(c.id);if(u.length)return toast('Concept đang dùng ở '+u.join(', ')+'. Đổi concept các phòng đó trước rồi xoá');
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Bấm lần nữa để xoá';b.classList.remove('ghost');return}
+    try{await S.db.doc('concepts/'+c.id).delete();$('#dlg').close();toast('Đã xoá concept')}catch(err){fail(err)}};
+  $('#concept-form').onsubmit=async ev=>{ev.preventDefault();const d=S.cd;const name=$('#cd-name').value.trim();if(!name)return toast('Nhập tên concept');
+    const items={};d.order.forEach(k=>{const it=d.items[k];if(it&&num(it.qty)>0)items[k]={qty:num(it.qty),color:String(it.color||'').trim(),size:String(it.size||'').trim(),pos:String(it.pos||'').trim(),note:String(it.note||'').trim(),img:it.img||''}});
+    const old=S.concepts.find(x=>x.id===d.id);
+    const data={name,area:$('#cd-area').value,desc:$('#cd-desc').value.trim(),images:d.images,image:d.images[0]||'',items,order:old?num(old.order):Date.now()%1e7,createdAt:(old&&old.createdAt)||new Date().toISOString(),createdBy:(old&&old.createdBy)||S.uid||'',...stamp()};
+    const btn=$('#cd-save');btn.disabled=true;
+    try{await S.db.doc('concepts/'+d.id).set(data);S.concepts=S.concepts.filter(x=>x.id!==d.id).concat([{id:d.id,...data}]);
+      for(const [k,it] of Object.entries(items)){const cat=S.catalog.find(x=>x.id===k);if(it.img&&cat&&!cat.image){await S.db.doc('catalog/'+k).update({image:it.img,...stamp()});cat.image=it.img;await pushImage(k,it.img,'')}}
+      let n=0;for(const p of S.projects)if(conceptUse(d.id).length&&rdOn(p))n+=await ensureRoomDecorLines(p.id);
+      $('#dlg').close();toast(old?'Đã lưu concept'+(n?`, thêm ${n} món vào các dự án đang dùng`:''):'Đã tạo concept. Vào tab Decor phòng của dự án để thêm vào từng phòng')}catch(err){fail(err);btn.disabled=false}};
+}
+function addCdItem(id){const d=S.cd;if(!d.items[id]){d.items[id]={qty:1,color:'',size:'',pos:'',note:''};d.order.push(id)}drawCdItems()}
+function drawCdImgs(){const im=S.cd.images;$('#cd-imgs').innerHTML=im.length?im.map((id,i)=>`<div style="position:relative;flex:none"><a href="${blob(id)}" target="_blank" rel="noopener"><img src="${blob(id)}" alt="Ảnh mẫu ${i+1}" style="height:96px"></a>
+    <div style="display:flex;gap:4px;margin-top:4px">${i?`<button type="button" class="btn sm" data-img-first="${i}">Làm ảnh bìa</button>`:'<span class="tiny muted">Ảnh bìa</span>'}<button type="button" class="btn sm ghost" data-img-rm="${i}" aria-label="Xoá ảnh ${i+1}">Xoá</button></div></div>`).join(''):'<span class="noimg" style="width:120px;height:90px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font-size:11px;color:var(--muted)">Chưa có ảnh</span>'}
+function drawCdItems(){const d=S.cd;const box=$('#cd-items');
+  box.innerHTML=d.order.length?d.order.map(id=>{const x=S.catalog.find(c=>c.id===id);const it=d.items[id];if(!it)return'';
+    const nm=x?x.name:'(món đã xoá khỏi danh mục)';const f=(k,l,ph,w)=>`<div class="field"${w?` style="${w}"`:''}><label for="cd-${esc(id)}-${k}">${l}</label><input class="inp" id="cd-${esc(id)}-${k}" data-cd-id="${esc(id)}" data-cd-f="${k}" value="${esc(it[k]??'')}" placeholder="${ph}"${k==='qty'?' inputmode="decimal"':''}></div>`;
+    return `<div data-cd-card="${esc(id)}" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;gap:8px;align-items:center"><div class="namecell" style="min-width:0;flex:1">${(im=>im?`<a href="${blob(im)}" target="_blank" rel="noopener"><img class="thumb" src="${blob(im)}" alt="" style="width:64px;height:64px"></a>`:'<span class="thumb" style="width:64px;height:64px;display:grid;place-items:center;font-size:10px;color:var(--muted)">Chưa có ảnh</span>')(it.img||(x&&x.image)||'')}<div style="min-width:0"><b>${esc(nm)}</b><div class="tiny muted num">${x&&num(x.price)?vnd(x.price):'chưa có giá'} / ${esc((x&&x.unit)||'cái')}</div>
+        ${S.assets?`<div class="tools" style="gap:4px;margin-top:4px"><label class="btn sm" for="cd-${esc(id)}-file">${it.img?'Đổi ảnh':'+ Ảnh món'}</label><input type="file" id="cd-${esc(id)}-file" data-cd-img="${esc(id)}" accept="image/*" hidden>${it.img?`<button type="button" class="btn sm ghost" data-cd-img-rm="${esc(id)}">Xoá ảnh</button>`:''}<span class="tiny muted" id="cd-${esc(id)}-up">hoặc kéo thả ảnh vào khung món</span></div>`:''}</div></div>
+        <button type="button" class="btn sm ghost" data-cd-rm="${esc(id)}" aria-label="Bỏ ${esc(nm)} khỏi concept">Bỏ</button></div>
+      <div style="display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:6px">${f('qty','SL/phòng','1')}${f('color','Màu sắc','VD: be, gỗ sồi')}${f('size','Kích thước','VD: 40x60cm')}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">${f('pos','Vị trí đặt','VD: giữa đầu giường, cách đệm 30cm')}${f('note','Ghi chú','VD: treo bằng đinh 3 chân')}</div></div>`}).join(''):
+    '<span class="tiny muted">Chưa có món nào. Chọn món có sẵn hoặc tạo món mới ở dưới.</span>';
+  const inC=new Set(d.order);const avail=S.catalog.filter(c=>!inC.has(c.id)&&(c.scope||'room')==='decor').sort(gsortCat);
+  $('#cd-pick').innerHTML=`<option value="">+ Chọn món trong danh mục…</option>`+avail.map(c=>`<option value="${esc(c.id)}">${esc(groupOfCat(c))} · ${esc(c.name)}</option>`).join('');
+  drawCdSum()}
+function drawCdSum(){const its=S.cd.order.map(k=>({c:S.catalog.find(x=>x.id===k),q:num((S.cd.items[k]||{}).qty)})).filter(x=>x.c&&x.q>0);
+  $('#cd-sum').innerHTML=its.length?`<b>${its.length} món</b> · <b>${vnd(its.reduce((a,x)=>a+x.q*num(x.c.price),0))}</b> / phòng`:'<span class="muted">Chưa có món nào</span>'}
+document.addEventListener('paste',e=>{if(!$('#dlg').open||!$('#concept-form')||!S.takeConceptImage)return;
+  const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));if(!it)return;e.preventDefault();S.takeConceptImage(it.getAsFile())});
+
+/* ---------- boot ---------- */
+function subLines(pid){if(subs['l'+pid])return;
+  subs['l'+pid]=S.db.collection(`projects/${pid}/lines`).onSnapshot(s=>{S.lines[pid]=s.docs.map(d=>({id:d.id,...d.data(),pid}));render()},e=>console.error(e));
+  subs['c'+pid]=S.db.collection(`projects/${pid}/checks`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.checks[pid]=o;render()},e=>console.error(e));}
+async function boot(){
+  if(!window.claude||!claude.use){S.noDb=true;return render()}
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  S.db=db;S.user=user;if(!db){S.noDb=true;return render()}
+  if(user){S.uid=await user.id();const cw=await user.can('data.write');if(cw===false){S.canWrite=false;document.body.classList.add('ro')}S.canWriteKnown=cw!==null;
+    user.me().then(m=>{$('#who').textContent=S.canWrite?(m.name?'Đang dùng: '+m.name:''):'Chế độ chỉ xem'})}
+  db.collection('concepts').onSnapshot(s=>{S.concepts=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.concepts=true;render()},e=>console.error(e));
+  db.collection('catalog').onSnapshot(s=>{S.catalog=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.catalog=true;render()},e=>console.error(e));
+  db.collection('projects').onSnapshot(s=>{S.projects=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded.projects=true;S.projects.forEach(p=>subLines(p.id));render()},e=>console.error(e));
+  render();
+  claude.use('assets').then(a=>{S.assets=a});claude.use('downloads').then(d=>{S.downloads=d});
+}
+function setTopH(){const t=$('.top');if(t)document.documentElement.style.setProperty('--top-h',t.offsetHeight+'px')}
+addEventListener('resize',setTopH);setTopH();
+boot();
+</script>
+
+</body></html>

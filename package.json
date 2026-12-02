@@ -1,0 +1,19 @@
+{
+  "name": "so-setup-phong",
+  "version": "1.0.0",
+  "description": "Sổ Setup Phòng – web app có backend riêng (Express + SQLite + realtime SSE)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-frontend.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "user": "node scripts/create-user.js",
+    "test": "node scripts/smoke-test.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sơ đồ luồng · Sổ Setup Phòng</title>
+<style>
+  body{margin:0;background:#f6f4ef;color:#1f1d1a;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:#fff;border-bottom:1px solid #e4dfd5;padding:12px 20px;display:flex;gap:16px;align-items:center}
+  header a{color:#2f5d50}main{max-width:1100px;margin:0 auto;padding:20px}
+  h1{font-size:22px}h2{font-size:17px;margin:28px 0 10px}
+  .card{background:#fff;border:1px solid #e4dfd5;border-radius:12px;padding:16px;overflow-x:auto}
+  .mermaid{text-align:center}pre.src{display:none}
+  .err{color:#b3261e;white-space:pre-wrap;font-size:13px}
+</style>
+</head>
+<body>
+<header><b>Sổ Setup Phòng · Sơ đồ luồng</b><a href="/">← Về sổ</a><a href="/admin.html">Quản trị</a></header>
+<main id="m"><p>Đang tải sơ đồ…</p></main>
+<script type="module">
+// Nguồn duy nhất: docs/FLOW.md (máy chủ phục vụ ở /flow.md)
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const md=await (await fetch('/flow.md')).text();
+let html='';
+for(const part of md.split(/```mermaid\n([\s\S]*?)```/).map((t,i)=>({t,code:i%2===1}))){
+  if(part.code){html+=`<div class="card"><div class="mermaid">${esc(part.t)}</div></div>`;continue}
+  for(const line of part.t.split('\n')){
+    if(line.startsWith('# '))html+=`<h1>${esc(line.slice(2))}</h1>`;
+    else if(line.startsWith('## '))html+=`<h2>${esc(line.slice(3))}</h2>`;
+    else if(line.trim())html+=`<p>${esc(line).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p>`;
+  }
+}
+document.getElementById('m').innerHTML=html;
+try{
+  const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+  mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'neutral',flowchart:{htmlLabels:true}});
+  await mermaid.run({querySelector:'.mermaid'});
+}catch(e){document.getElementById('m').insertAdjacentHTML('afterbegin',`<p class="err">Không tải được thư viện vẽ sơ đồ (cần Internet). Mở docs/FLOW.md để xem mã sơ đồ.\n${esc(e.message||e)}</p>`)}
+</script>
+</body>
+</html>
