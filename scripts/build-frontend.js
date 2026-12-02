@@ -1,10 +1,10 @@
 // Tạo public/index.html từ file giao diện gốc setup-phong.html (không sửa file gốc).
-// Dùng: npm run build            (mặc định đọc ../setup-phong.html)
+// Dùng: npm run build            (mặc định đọc setup-phong.html trong repo)
 //       npm run build -- duong/dan/khac.html
 const fs = require('fs');
 const path = require('path');
 
-const src = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'setup-phong.html'));
+const src = path.resolve(process.argv[2] || path.join(__dirname, '..', 'setup-phong.html'));
 const out = path.join(__dirname, '..', 'public', 'index.html');
 if (!fs.existsSync(src)) { console.error('Không thấy file giao diện:', src); process.exit(1); }
 

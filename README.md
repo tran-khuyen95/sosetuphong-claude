@@ -13,7 +13,7 @@ Cần Node.js 18 trở lên (`node -v`).
 ```bash
 cd so-setup-phong/web
 npm install          # cài express + better-sqlite3
-npm run build        # tạo public/index.html từ ../setup-phong.html (đã build sẵn, chạy lại khi sửa file gốc)
+npm run build        # tạo public/index.html từ setup-phong.html (đã build sẵn, chạy lại khi sửa file gốc)
 npm start            # http://localhost:3000
 ```
 
@@ -40,6 +40,7 @@ Tạo tài khoản từ dòng lệnh: `npm run user -- lan matkhau123 editor "Ch
 
 ```
 web/
+├─ setup-phong.html      Giao diện gốc (sửa file này rồi chạy npm run build)
 ├─ server.js              Máy chủ Express: định tuyến API, phục vụ giao diện, xử lý lỗi
 ├─ src/
 │  ├─ db.js               Kết nối SQLite, tạo bảng, ghi nhật ký
