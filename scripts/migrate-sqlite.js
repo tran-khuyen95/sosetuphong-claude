@@ -13,7 +13,7 @@ if (!fs.existsSync(dbFile)) { console.error('Không thấy', dbFile); process.ex
 
 let Database;
 try { Database = require('better-sqlite3'); }
-catch (_) { console.error('Thiếu better-sqlite3: chạy "npm install" (cài cả devDependencies) rồi thử lại.'); process.exit(1); }
+catch (_) { console.error('Thiếu better-sqlite3 (chỉ cần cho lệnh này): chạy "npm install --no-save better-sqlite3" rồi thử lại.'); process.exit(1); }
 
 const { q, tx, T, ensureSchema, close } = require('../src/db');
 const store = require('../src/store');

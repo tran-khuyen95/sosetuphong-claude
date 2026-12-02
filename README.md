@@ -24,6 +24,7 @@ Làm **trước khi** mở web lần đầu, trên máy đang có thư mục `da
 cd so-setup-phong/web
 cp .env.example .env      # rồi mở .env, điền 4 giá trị ở bước 1
 npm install
+npm install --no-save better-sqlite3   # chỉ cần cho bước chuyển dữ liệu
 npm run migrate           # chép tài khoản, dữ liệu, ảnh, nhật ký từ data/ lên Supabase
 ```
 Tài khoản và mật khẩu cũ giữ nguyên. Chạy lại nhiều lần cũng không sao.

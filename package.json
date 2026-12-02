@@ -13,14 +13,11 @@
     "test": "node scripts/smoke-test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "express": "^4.21.2",
     "pg": "^8.23.1"
-  },
-  "devDependencies": {
-    "better-sqlite3": "^11.10.0"
   }
 }
