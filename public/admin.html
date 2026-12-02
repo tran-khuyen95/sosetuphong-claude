@@ -133,7 +133,7 @@ $('#ib').onclick=async()=>{const file=$('#if').files[0];if(!file)return;$('#im')
 const COL={catalog:'Món trong danh mục',concepts:'Concept decor',projects:'Dự án setup','projects/*/lines':'Dòng đồ của dự án','projects/*/checks':'Phòng đã kiểm'};
 async function loadStats(){const s=await api('GET','/api/stats');
   $('#st').innerHTML=s.collections.map(c=>`<div><b>${c.n}</b>${esc(COL[c.col]||c.col)}</div>`).join('')+
-  `<div><b>${s.assets.n}</b>Ảnh (${(s.assets.bytes/1048576).toFixed(1)} MB)</div><div><b>${s.users}</b>Người dùng</div><div><b>${s.online}</b>Kết nối đang mở</div>`}
+  `<div><b>${s.assets.n}</b>Ảnh (${(s.assets.bytes/1048576).toFixed(1)} MB)</div><div><b>${s.users}</b>Người dùng</div><div><b>${s.online ?? '–'}</b>Kết nối đang mở</div>`}
 </script>
 </body>
 </html>

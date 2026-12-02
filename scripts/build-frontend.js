@@ -25,3 +25,7 @@ html = html.replace(/đăng nhập app Claude bằng tài khoản quản lý tra
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 console.log('Đã tạo', path.relative(process.cwd(), out), 'từ', src);
+
+// 3) chép sơ đồ luồng để phục vụ tĩnh (flow.html đọc /flow.md)
+const flowSrc = path.join(__dirname, '..', 'docs', 'FLOW.md');
+if (fs.existsSync(flowSrc)) fs.copyFileSync(flowSrc, path.join(__dirname, '..', 'public', 'flow.md'));

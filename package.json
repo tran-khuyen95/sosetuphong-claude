@@ -1,7 +1,7 @@
 {
   "name": "so-setup-phong",
   "version": "1.0.0",
-  "description": "Sổ Setup Phòng – web app có backend riêng (Express + SQLite + realtime SSE)",
+  "description": "Sổ Setup Phòng – web app (Express + Postgres/Supabase + realtime), chạy trên Vercel hoặc máy chủ thường",
   "main": "server.js",
   "private": true,
   "scripts": {
@@ -9,11 +9,18 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "user": "node scripts/create-user.js",
+    "migrate": "node scripts/migrate-sqlite.js",
     "test": "node scripts/smoke-test.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "better-sqlite3": "^11.7.0",
-    "express": "^4.21.2"
+    "@supabase/supabase-js": "^2.120.0",
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "better-sqlite3": "^11.10.0"
   }
 }

@@ -12,28 +12,30 @@ flowchart LR
     ADM["admin.html<br/>Quản trị"]
     UI --> SHIM
   end
-  subgraph S["Máy chủ Node.js · Express (server.js)"]
+  subgraph S["Vercel · hàm api/index.js (Express · server.js)"]
     MW["Middleware<br/>cookie phiên · loadUser · chặn CSRF (X-SSP)"]
     AUTH["/api/auth/*<br/>login · logout · me · password"]
     USERS["/api/users/*<br/>profiles · CRUD (admin)"]
     DOCS["/api/db/*<br/>GET · PUT · PATCH · DELETE"]
     ASSET["/api/assets · /_blob/:id<br/>ảnh"]
-    SSE["/api/events<br/>Server-Sent Events"]
     BAK["/api/audit · /api/backup · /api/stats"]
   end
-  subgraph D["Lưu trữ (thư mục data/)"]
-    DB[("app.db · SQLite<br/>users · sessions · documents<br/>assets · audit_log")]
-    UP[["uploads/<br/>file ảnh"]]
+  subgraph D["Supabase"]
+    DB[("Postgres · schema ssp<br/>users · sessions · documents<br/>assets · audit_log")]
+    UP[["Storage · bucket ssp-uploads<br/>file ảnh"]]
+    RT["Realtime Broadcast<br/>kênh ssp-changes"]
   end
   SHIM -- "fetch JSON + cookie sid" --> MW
   ADM --> MW
   MW --> AUTH & USERS & DOCS & ASSET & BAK
-  SHIM -. "EventSource" .-> SSE
   AUTH & USERS & DOCS & BAK --> DB
   ASSET --> DB
   ASSET --> UP
-  DOCS -- "báo collection đã đổi" --> SSE
+  DOCS -- "báo collection đã đổi" --> RT
+  RT -. "WebSocket" .-> SHIM
 ```
+
+Chạy cục bộ không cấu hình Supabase: ảnh lưu ở `data/uploads/`, realtime dùng Server-Sent Events (`/api/events`).
 
 ## 2. Đăng nhập và khởi động trang
 
@@ -43,7 +45,7 @@ sequenceDiagram
   actor U as Người dùng
   participant P as index.html + shim.js
   participant API as Express API
-  participant DB as SQLite
+  participant DB as Postgres
   U->>P: Mở http://máy-chủ:3000
   P->>API: GET /api/auth/me (cookie sid)
   alt Chưa đăng nhập / phiên hết hạn
@@ -60,7 +62,7 @@ sequenceDiagram
   P->>API: GET /api/db/projects/{id}/lines · checks (mỗi dự án)
   API->>DB: SELECT documents theo collection
   API-->>P: Danh sách document
-  P->>API: Mở kênh GET /api/events (SSE)
+  P->>API: Nghe kênh Realtime ssp-changes (Supabase)
   P->>U: Vẽ danh sách dự án, danh mục…
 ```
 
@@ -72,15 +74,15 @@ sequenceDiagram
   actor A as Người dùng A
   participant PA as Trình duyệt A
   participant API as Express API
-  participant DB as SQLite
+  participant DB as Postgres
   participant PB as Trình duyệt B (đang mở)
   A->>PA: Sửa số lượng đã đặt / đánh dấu kiểm phòng…
   PA->>API: PATCH /api/db/projects/{pid}/lines/{lid} {data}
   API->>API: Kiểm tra phiên, vai trò (viewer bị chặn 403), đường dẫn hợp lệ, kích thước
   API->>DB: BEGIN · gộp trường · version+1 · ghi audit_log · COMMIT
   API-->>PA: 200 document mới
-  API--)PA: SSE "change" {collections:[projects/{pid}/lines]}
-  API--)PB: SSE "change" {collections:[projects/{pid}/lines]}
+  API--)PA: Realtime "change" {collections:[projects/{pid}/lines]}
+  API--)PB: Realtime "change" {collections:[projects/{pid}/lines]}
   PA->>API: GET /api/db/projects/{pid}/lines
   PB->>API: GET /api/db/projects/{pid}/lines
   PA->>A: Cập nhật màn hình

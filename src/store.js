@@ -1,5 +1,5 @@
 // Kho tài liệu: đọc/ghi các document theo đường dẫn "collection/id", kiểm tra đường dẫn hợp lệ, ghi nhật ký, phát sự kiện realtime.
-const { db, now, audit } = require('./db');
+const { q, one, tx, T, now, audit } = require('./db');
 const { err } = require('./auth');
 const rt = require('./realtime');
 
@@ -23,13 +23,13 @@ function parsePath(raw) {
   return { isDoc, collection, id: isDoc ? segs[segs.length - 1] : null, path: segs.join('/') };
 }
 
-const row2doc = r => ({ id: r.doc_id, data: JSON.parse(r.data), version: r.version, updatedAt: r.updated_at, updatedBy: r.updated_by });
+const row2doc = r => ({ id: r.doc_id, data: r.data, version: r.version, updatedAt: r.updated_at, updatedBy: r.updated_by });
 
-function list(collection) {
-  return db.prepare('SELECT * FROM documents WHERE collection=? ORDER BY doc_id').all(collection).map(row2doc);
+async function list(collection) {
+  return (await q(`SELECT * FROM ${T('documents')} WHERE collection=$1 ORDER BY doc_id COLLATE "C"`, [collection])).map(row2doc);
 }
-function get(path) {
-  const r = db.prepare('SELECT * FROM documents WHERE path=?').get(path);
+async function get(path, client) {
+  const r = await one(`SELECT * FROM ${T('documents')} WHERE path=$1`, [path], client);
   return r ? row2doc(r) : null;
 }
 
@@ -40,78 +40,92 @@ function checkData(data) {
   return s;
 }
 
-const upsertStmt = db.prepare(`INSERT INTO documents (path,collection,doc_id,data,version,created_at,updated_at,updated_by)
-  VALUES (@path,@collection,@id,@data,1,@t,@t,@by)
-  ON CONFLICT(path) DO UPDATE SET data=excluded.data, version=documents.version+1, updated_at=excluded.updated_at, updated_by=excluded.updated_by`);
+const UPSERT = `INSERT INTO ${T('documents')} AS d (path,collection,doc_id,data,version,created_at,updated_at,updated_by)
+  VALUES ($1,$2,$3,$4::jsonb,1,$5,$5,$6)
+  ON CONFLICT (path) DO UPDATE SET data=EXCLUDED.data, version=d.version+1, updated_at=EXCLUDED.updated_at, updated_by=EXCLUDED.updated_by
+  RETURNING *`;
 
 // set: ghi đè toàn bộ document (tạo mới nếu chưa có)
-function set(p, data, userId) {
+async function set(p, data, userId) {
   const { path, collection, id } = p;
   const s = checkData(data);
-  db.transaction(() => {
-    upsertStmt.run({ path, collection, id, data: s, t: now(), by: userId });
-    audit(userId, 'doc.set', path, data);
-  })();
-  rt.changed([collection]);
-  return get(path);
+  const row = await tx(async c => {
+    const r = await one(UPSERT, [path, collection, id, s, now(), userId], c);
+    await audit(userId, 'doc.set', path, data, c);
+    return r;
+  });
+  await rt.changed([collection]);
+  return row2doc(row);
 }
 
 // update: gộp nông (shallow merge) các trường; document phải tồn tại
-function update(p, patch, userId) {
+async function update(p, patch, userId) {
   checkData(patch);
-  let out;
-  db.transaction(() => {
-    const cur = get(p.path);
+  const row = await tx(async c => {
+    const cur = await one(`SELECT data FROM ${T('documents')} WHERE path=$1 FOR UPDATE`, [p.path], c);
     if (!cur) throw err('not_found', 'Không tìm thấy bản ghi ' + p.path);
-    const merged = { ...cur.data, ...patch };
-    const s = checkData(merged);
-    db.prepare('UPDATE documents SET data=?, version=version+1, updated_at=?, updated_by=? WHERE path=?').run(s, now(), userId, p.path);
-    audit(userId, 'doc.update', p.path, patch);
-  })();
-  rt.changed([p.collection]);
-  out = get(p.path);
-  return out;
+    const s = checkData({ ...cur.data, ...patch });
+    const r = await one(`UPDATE ${T('documents')} SET data=$1::jsonb, version=version+1, updated_at=$2, updated_by=$3 WHERE path=$4 RETURNING *`,
+      [s, now(), userId, p.path], c);
+    await audit(userId, 'doc.update', p.path, patch, c);
+    return r;
+  });
+  await rt.changed([p.collection]);
+  return row2doc(row);
 }
 
 // delete: xoá document và mọi collection con (vd xoá dự án -> xoá luôn lines/checks)
-function remove(p, userId) {
+async function remove(p, userId) {
   const prefix = p.path + '/';
   const cols = new Set([p.collection]);
-  db.transaction(() => {
-    const before = get(p.path);
-    db.prepare('DELETE FROM documents WHERE path=?').run(p.path);
-    for (const r of db.prepare('SELECT DISTINCT collection FROM documents WHERE substr(path,1,?)=?').all(prefix.length, prefix)) cols.add(r.collection);
-    const n = db.prepare('DELETE FROM documents WHERE substr(path,1,?)=?').run(prefix.length, prefix).changes;
-    audit(userId, 'doc.delete', p.path, { existed: !!before, children: n, before: before && before.data });
-  })();
-  rt.changed([...cols]);
+  await tx(async c => {
+    const before = await get(p.path, c);
+    await q(`DELETE FROM ${T('documents')} WHERE path=$1`, [p.path], c);
+    const kids = await q(`DELETE FROM ${T('documents')} WHERE left(path, $1) = $2 RETURNING collection`, [prefix.length, prefix], c);
+    kids.forEach(r => cols.add(r.collection));
+    await audit(userId, 'doc.delete', p.path, { existed: !!before, children: kids.length, before: before && before.data }, c);
+  });
+  await rt.changed([...cols]);
 }
 
 // ---- Sao lưu / khôi phục toàn bộ dữ liệu
-function exportAll() {
-  return db.prepare('SELECT path,data,updated_at,updated_by FROM documents ORDER BY path').all()
-    .map(r => ({ path: r.path, data: JSON.parse(r.data), updatedAt: r.updated_at, updatedBy: r.updated_by }));
+async function exportAll() {
+  return (await q(`SELECT path,data,updated_at,updated_by FROM ${T('documents')} ORDER BY path COLLATE "C"`))
+    .map(r => ({ path: r.path, data: r.data, updatedAt: r.updated_at, updatedBy: r.updated_by }));
 }
-function importAll(docs, { replace = false } = {}, userId) {
+
+// Ghi nhiều document một lượt (dùng cho nhập sao lưu và script chuyển dữ liệu)
+async function bulkUpsert(c, items, userId, t = now()) {
+  for (let i = 0; i < items.length; i += 500) {
+    const part = items.slice(i, i + 500);
+    await q(`INSERT INTO ${T('documents')} AS d (path,collection,doc_id,data,version,created_at,updated_at,updated_by)
+      SELECT x.path, x.col, x.id, x.data::jsonb, 1, $5, $5, $6
+      FROM unnest($1::text[], $2::text[], $3::text[], $4::text[]) AS x(path, col, id, data)
+      ON CONFLICT (path) DO UPDATE SET data=EXCLUDED.data, version=d.version+1, updated_at=EXCLUDED.updated_at, updated_by=EXCLUDED.updated_by`,
+    [part.map(x => x.p.path), part.map(x => x.p.collection), part.map(x => x.p.id), part.map(x => x.s), t, userId], c);
+  }
+}
+
+async function importAll(docs, { replace = false } = {}, userId) {
   if (!Array.isArray(docs)) throw err('invalid_argument', 'documents phải là mảng');
   const parsed = docs.map(d => {
     const p = parsePath(d && d.path);
     if (!p.isDoc) throw err('invalid_argument', 'Không phải đường dẫn document: ' + d.path);
     return { p, s: checkData(d.data) };
   });
-  db.transaction(() => {
-    if (replace) db.prepare('DELETE FROM documents').run();
-    for (const { p, s } of parsed) upsertStmt.run({ path: p.path, collection: p.collection, id: p.id, data: s, t: now(), by: userId });
-    audit(userId, 'backup.import', null, { count: parsed.length, replace });
-  })();
-  rt.changed(['*']);
+  await tx(async c => {
+    if (replace) await q(`DELETE FROM ${T('documents')}`, [], c);
+    await bulkUpsert(c, parsed, userId);
+    await audit(userId, 'backup.import', null, { count: parsed.length, replace }, c);
+  });
+  await rt.changed(['*']);
   return { imported: parsed.length };
 }
 
-function stats() {
-  return db.prepare(`SELECT CASE WHEN collection LIKE 'projects/%/lines' THEN 'projects/*/lines'
+async function stats() {
+  return q(`SELECT CASE WHEN collection LIKE 'projects/%/lines' THEN 'projects/*/lines'
       WHEN collection LIKE 'projects/%/checks' THEN 'projects/*/checks' ELSE collection END col, COUNT(*) n
-    FROM documents GROUP BY col ORDER BY col`).all();
+    FROM ${T('documents')} GROUP BY 1 ORDER BY 1`);
 }
 
-module.exports = { parsePath, list, get, set, update, remove, exportAll, importAll, stats, COLLECTIONS };
+module.exports = { parsePath, list, get, set, update, remove, exportAll, importAll, bulkUpsert, checkData, stats, COLLECTIONS };

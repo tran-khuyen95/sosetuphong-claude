@@ -1,6 +1,6 @@
 /* Sổ Setup Phòng – lớp nối giao diện với backend.
  * App gốc gọi window.claude.use('db'|'user'|'assets'|'downloads').
- * File này cung cấp đúng các hàm đó nhưng gọi REST API + SSE của máy chủ riêng,
+ * File này cung cấp đúng các hàm đó nhưng gọi REST API của máy chủ riêng + realtime (Supabase hoặc SSE),
  * nên setup-phong.html chạy được nguyên vẹn mà không cần sửa logic. */
 (function () {
   'use strict';
@@ -94,17 +94,53 @@
   }
   const schedule = col => { clearTimeout(timers.get(col)); timers.set(col, setTimeout(() => refetch(col), 40)); };
 
+  // Nhận thông báo "collection X vừa đổi" -> tải lại các collection đang được nghe
+  function onChange(m) {
+    if (!m || !Array.isArray(m.collections)) return;
+    if (m.collections.includes('*')) listeners.forEach((_, c) => schedule(c));
+    else m.collections.forEach(c => listeners.has(c) && schedule(c));
+  }
+  const resyncAll = () => listeners.forEach((_, c) => schedule(c));
+
   function ensureEvents() {
     if (es) return;
+    es = true;
+    // Quay lại tab / mạng có lại -> đồng bộ lại cho chắc
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resyncAll(); });
+    addEventListener('online', resyncAll);
+    api('GET', '/api/config').catch(() => ({ realtime: 'sse' })).then(cfg => {
+      if (cfg.realtime === 'supabase') return startSupabase(cfg);
+      if (cfg.realtime === 'poll') return setInterval(resyncAll, 15000);
+      startSSE();
+    });
+  }
+
+  // Bản chạy cục bộ: Server-Sent Events
+  function startSSE() {
     es = new EventSource('/api/events');
     let wasDown = false;
-    es.addEventListener('change', ev => {
-      let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
-      if (m.collections.includes('*')) listeners.forEach((_, c) => schedule(c));
-      else m.collections.forEach(c => listeners.has(c) && schedule(c));
-    });
+    es.addEventListener('change', ev => { try { onChange(JSON.parse(ev.data)); } catch (_) {} });
     es.onerror = () => { wasDown = true; };
-    es.onopen = () => { if (wasDown) { wasDown = false; listeners.forEach((_, c) => schedule(c)); } }; // mạng có lại -> đồng bộ lại
+    es.onopen = () => { if (wasDown) { wasDown = false; resyncAll(); } };
+  }
+
+  // Bản Vercel + Supabase: nghe kênh Realtime Broadcast (máy chủ gửi sau mỗi lần ghi)
+  function startSupabase(cfg) {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    s.onload = () => {
+      try {
+        const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false } });
+        let joined = false;
+        sb.channel(cfg.topic)
+          .on('broadcast', { event: 'change' }, msg => onChange(msg && msg.payload))
+          .subscribe(status => {
+            if (status === 'SUBSCRIBED') { if (joined) resyncAll(); joined = true; } // nối lại sau khi rớt mạng
+          });
+      } catch (e) { console.warn('Realtime lỗi, chuyển sang tự tải lại định kỳ', e); setInterval(resyncAll, 15000); }
+    };
+    s.onerror = () => { console.warn('Không tải được thư viện realtime, chuyển sang tự tải lại định kỳ'); setInterval(resyncAll, 15000); };
+    document.head.appendChild(s);
   }
 
   function doc(path) {

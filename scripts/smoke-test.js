@@ -1,17 +1,24 @@
-// Kiểm thử nhanh toàn bộ API trên CSDL tạm: npm test
+// Kiểm thử nhanh toàn bộ API: npm test
+// Cần một Postgres để thử (TEST_DATABASE_URL, hoặc DATABASE_URL trong .env). Bài test tạo schema tạm rồi xoá đi,
+// không đụng dữ liệu thật. Chạy ở chế độ cục bộ (không Supabase): ảnh ra thư mục tạm, realtime bằng SSE.
+require('../src/env');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const assert = require('assert');
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
+if (!process.env.DATABASE_URL) { console.error('Cần TEST_DATABASE_URL hoặc DATABASE_URL'); process.exit(1); }
+process.env.DB_SCHEMA = 'ssp_test_' + Date.now().toString(36);
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ssp-test-'));
 process.env.ADMIN_PASSWORD = 'admin-pass-123';
+delete process.env.ADMIN_USER;
+for (const k of ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY']) delete process.env[k];
 
 const app = require('../server');
-const auth = require('../src/auth');
-auth.ensureFirstAdmin();
+const db = require('../src/db');
 
-const srv = app.listen(0);
-const base = `http://127.0.0.1:${srv.address().port}`;
+let srv;
+let base;
 const jar = {};
 async function call(who, method, url, body, extra = {}) {
   const headers = { 'X-SSP': '1', ...(extra.headers || {}) };
@@ -25,8 +32,16 @@ async function call(who, method, url, body, extra = {}) {
 }
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓', m); };
 
+async function cleanup() {
+  try { await db.q(`DROP SCHEMA IF EXISTS ${db.SCHEMA} CASCADE`); await db.close(); } catch (_) {}
+}
+
 (async () => {
   try {
+    await app.init();
+    srv = app.listen(0);
+    await new Promise(r => srv.once('listening', r));
+    base = `http://127.0.0.1:${srv.address().port}`;
     ok((await call('x', 'GET', '/api/db/projects')).status === 401, 'chưa đăng nhập bị chặn 401');
     ok((await call('a', 'POST', '/api/auth/login', { username: 'admin', password: 'sai' })).status === 401, 'sai mật khẩu bị từ chối');
     const me = await call('a', 'POST', '/api/auth/login', { username: 'admin', password: 'admin-pass-123' });
@@ -86,7 +101,12 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓', m);
     ok(au.body.entries.some(e => e.action === 'doc.delete'), 'nhật ký ghi lại thao tác xoá');
     ok((await call('a', 'PATCH', '/api/users/' + me.body.user.id, { role: 'editor' })).status === 409, 'không hạ quyền admin cuối cùng');
     ok((await call('a', 'GET', '/flow.md')).status === 200, 'phục vụ sơ đồ luồng');
+    ok((await call('x', 'GET', '/api/config')).body.realtime === 'sse', 'cấu hình realtime cho trình duyệt');
+    ok((await call('a', 'GET', '/api/stats')).body.assets.n === 1, 'thống kê');
+    // khoá đăng nhập sau 10 lần sai
+    for (let i = 0; i < 10; i++) await call('z', 'POST', '/api/auth/login', { username: 'xem', password: 'sai-' + i });
+    ok((await call('z', 'POST', '/api/auth/login', { username: 'xem', password: 'viewer-123' })).status === 429, 'khoá tạm sau 10 lần sai mật khẩu');
     console.log(`\nĐạt ${n} kiểm tra.`);
-    srv.close(); process.exit(0);
-  } catch (e) { console.error('\n✗ LỖI:', e.message); srv.close(); process.exit(1); }
+    srv.close(); await cleanup(); process.exit(0);
+  } catch (e) { console.error('\n✗ LỖI:', e.stack || e.message); srv && srv.close(); await cleanup(); process.exit(1); }
 })();

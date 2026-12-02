@@ -1,6 +1,6 @@
 // Xác thực: mật khẩu băm bằng scrypt, phiên đăng nhập lưu trong bảng sessions (cookie httpOnly "sid").
 const crypto = require('crypto');
-const { db, now, audit } = require('./db');
+const { q, one, T, now, audit } = require('./db');
 
 const SESSION_DAYS = Number(process.env.SESSION_DAYS || 30);
 const COOKIE = 'sid';
@@ -21,16 +21,16 @@ function verifyPassword(pw, stored) {
   return crypto.timingSafeEqual(key, Buffer.from(keyHex, 'hex'));
 }
 
-function createUser({ username, name, password, role = 'editor' }) {
+async function createUser({ username, name, password, role = 'editor' }) {
   username = String(username || '').trim();
   if (!/^[A-Za-z0-9_.-]{3,40}$/.test(username)) throw err('invalid_argument', 'Tên đăng nhập 3–40 ký tự, chỉ gồm chữ không dấu, số, . _ -');
   if (String(password || '').length < 8) throw err('invalid_argument', 'Mật khẩu tối thiểu 8 ký tự');
   if (!ROLES.includes(role)) throw err('invalid_argument', 'Vai trò không hợp lệ');
-  if (db.prepare('SELECT 1 FROM users WHERE username=?').get(username)) throw err('already_exists', 'Tên đăng nhập đã tồn tại');
+  if (await one(`SELECT 1 FROM ${T('users')} WHERE lower(username)=lower($1)`, [username])) throw err('already_exists', 'Tên đăng nhập đã tồn tại');
   const id = newId('u_');
-  db.prepare('INSERT INTO users (id,username,name,password_hash,role,active,created_at) VALUES (?,?,?,?,?,1,?)')
-    .run(id, username, String(name || username).trim().slice(0, 80), hashPassword(password), role, now());
-  return publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(id));
+  await q(`INSERT INTO ${T('users')} (id,username,name,password_hash,role,active,created_at) VALUES ($1,$2,$3,$4,$5,TRUE,$6)`,
+    [id, username, String(name || username).trim().slice(0, 80), hashPassword(password), role, now()]);
+  return publicUser(await one(`SELECT * FROM ${T('users')} WHERE id=$1`, [id]));
 }
 
 function publicUser(u) {
@@ -46,39 +46,40 @@ function err(code, message, status) {
   return e;
 }
 
-// ---- chống dò mật khẩu: tối đa 10 lần sai / 15 phút / (ip+username)
-const fails = new Map();
-function tooMany(key) {
-  const f = fails.get(key); if (!f) return false;
-  if (Date.now() - f.first > 15 * 60e3) { fails.delete(key); return false; }
-  return f.n >= 10;
+// ---- chống dò mật khẩu: tối đa 10 lần sai / 15 phút / (ip + tên đăng nhập).
+// Đếm trong CSDL (nhật ký login.fail) vì trên Vercel mỗi request có thể chạy ở một máy khác nhau.
+const failKey = u => 'login:' + String(u || '').trim().toLowerCase().slice(0, 60);
+async function tooMany(ip, username) {
+  const since = new Date(Date.now() - 15 * 60e3).toISOString();
+  const r = await one(`SELECT COUNT(*) n FROM ${T('audit_log')} WHERE action='login.fail' AND ip=$1 AND path=$2 AND at>$3`,
+    [ip || '', failKey(username), since]);
+  return r.n >= 10;
 }
-function noteFail(key) { const f = fails.get(key); if (!f || Date.now() - f.first > 15 * 60e3) fails.set(key, { n: 1, first: Date.now() }); else f.n++; }
 
-function login(req, res) {
+async function login(req, res) {
   const { username, password } = req.body || {};
-  const key = req.ip + '|' + String(username || '').toLowerCase();
-  if (tooMany(key)) throw err('resource_exhausted', 'Sai mật khẩu quá nhiều lần, thử lại sau 15 phút');
-  const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(username || '').trim());
+  const ip = req.ip || '';
+  if (await tooMany(ip, username)) throw err('resource_exhausted', 'Sai mật khẩu quá nhiều lần, thử lại sau 15 phút');
+  const u = await one(`SELECT * FROM ${T('users')} WHERE lower(username)=lower($1)`, [String(username || '').trim()]);
   if (!u || !u.active || !verifyPassword(password || '', u.password_hash)) {
-    noteFail(key); audit(u && u.id, 'login.fail', null, { username });
+    await audit(u && u.id, 'login.fail', failKey(username), { username: String(username || '').slice(0, 60) }, null, ip);
     throw err('unauthenticated', 'Sai tên đăng nhập hoặc mật khẩu');
   }
-  fails.delete(key);
   const token = crypto.randomBytes(32).toString('base64url');
   const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
-  db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at,ip,ua) VALUES (?,?,?,?,?,?)')
-    .run(sha(token), u.id, now(), exp, req.ip, String(req.get('user-agent') || '').slice(0, 200));
-  db.prepare('UPDATE users SET last_login_at=? WHERE id=?').run(now(), u.id);
-  audit(u.id, 'login', null, null);
+  await q(`INSERT INTO ${T('sessions')} (token_hash,user_id,created_at,expires_at,ip,ua) VALUES ($1,$2,$3,$4,$5,$6)`,
+    [sha(token), u.id, now(), exp, ip, String(req.get('user-agent') || '').slice(0, 200)]);
+  await q(`UPDATE ${T('users')} SET last_login_at=$1 WHERE id=$2`, [now(), u.id]);
+  await q(`DELETE FROM ${T('sessions')} WHERE expires_at < $1`, [now()]); // dọn phiên hết hạn
+  await audit(u.id, 'login', null, null, null, ip);
   res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: req.secure || process.env.COOKIE_SECURE === '1',
     maxAge: SESSION_DAYS * 864e5, path: '/' });
   return publicUser(u);
 }
 
-function logout(req, res) {
+async function logout(req, res) {
   const t = req.cookies[COOKIE];
-  if (t) db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(t));
+  if (t) await q(`DELETE FROM ${T('sessions')} WHERE token_hash=$1`, [sha(t)]);
   res.clearCookie(COOKIE, { path: '/' });
 }
 
@@ -92,13 +93,15 @@ function cookies(req, _res, next) {
   next();
 }
 
-function loadUser(req, _res, next) {
-  const t = req.cookies[COOKIE];
-  if (t) {
-    const row = db.prepare(`SELECT u.* , s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).get(sha(t));
-    if (row && row.active && row.expires_at > now()) req.user = publicUser(row);
-  }
-  next();
+async function loadUser(req, _res, next) {
+  try {
+    const t = req.cookies[COOKIE];
+    if (t) {
+      const row = await one(`SELECT u.*, s.expires_at FROM ${T('sessions')} s JOIN ${T('users')} u ON u.id=s.user_id WHERE s.token_hash=$1`, [sha(t)]);
+      if (row && row.active && row.expires_at > now()) req.user = publicUser(row);
+    }
+    next();
+  } catch (e) { next(e); }
 }
 
 const requireAuth = (req, _res, next) => next(req.user ? undefined : err('unauthenticated', 'Cần đăng nhập'));
@@ -108,16 +111,14 @@ const requireAdmin = (req, _res, next) => next(!req.user ? err('unauthenticated'
   : req.user.role === 'admin' ? undefined : err('permission_denied', 'Chỉ quản trị viên được làm thao tác này'));
 
 // Tạo admin đầu tiên khi CSDL chưa có tài khoản nào
-function ensureFirstAdmin() {
-  const n = db.prepare('SELECT COUNT(*) n FROM users').get().n;
+async function ensureFirstAdmin() {
+  const { n } = await one(`SELECT COUNT(*) n FROM ${T('users')}`);
   if (n) return null;
   const username = process.env.ADMIN_USER || 'admin';
   const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(6).toString('base64url');
-  createUser({ username, name: process.env.ADMIN_NAME || 'Quản trị', password, role: 'admin' });
+  await createUser({ username, name: process.env.ADMIN_NAME || 'Quản trị', password, role: 'admin' });
   return { username, password, generated: !process.env.ADMIN_PASSWORD };
 }
-
-setInterval(() => db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now()), 6 * 3600e3).unref();
 
 module.exports = { ROLES, hashPassword, verifyPassword, createUser, publicUser, err, login, logout, cookies, loadUser,
   requireAuth, requireWrite, requireAdmin, ensureFirstAdmin, newId };
